@@ -1,0 +1,3232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大木博士的宝可梦学习研究所</title>
+  <style>
+    :root {
+      --sky: #c8f2ff;
+      --leaf: #6ed68c;
+      --sun: #ffd66b;
+      --red: #ff5b68;
+      --blue: #4da3ff;
+      --green: #38c27d;
+      --ink: #23314d;
+      --paper: #fffdf3;
+      --line: rgba(35, 49, 77, 0.16);
+      --shadow: 0 16px 0 rgba(35, 49, 77, 0.12), 0 22px 36px rgba(35, 49, 77, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255,255,255,0.95) 0 48px, transparent 49px),
+        radial-gradient(circle at 82% 18%, rgba(255,255,255,0.8) 0 36px, transparent 37px),
+        linear-gradient(180deg, var(--sky) 0 62%, #b7efb8 62% 100%);
+      overflow-x: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      color: inherit;
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .professor-badge {
+      width: 62px;
+      height: 62px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffeaa1, #ff9e8e);
+      box-shadow: 0 8px 0 rgba(35, 49, 77, 0.12);
+      font-size: 34px;
+      font-weight: 900;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 52px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: clamp(15px, 2.2vw, 20px);
+      font-weight: 700;
+      color: #53617a;
+    }
+
+    .utility-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .small-button {
+      min-height: 46px;
+      padding: 0 16px;
+      border: 3px solid rgba(255,255,255,0.8);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 5px 0 rgba(35, 49, 77, 0.14);
+      font-weight: 900;
+    }
+
+    .small-button.save-ok {
+      background: #bdf4ca;
+    }
+
+    .small-button.has-master-ball {
+      background: linear-gradient(180deg, #d7c2ff, #ffd66b);
+    }
+
+    .screen {
+      display: none;
+      animation: popIn 220ms ease both;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .lab {
+      min-height: calc(100vh - 120px);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 24px;
+    }
+
+    .lab-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(260px, 360px) 1fr;
+      align-items: end;
+      gap: 28px;
+      min-height: 300px;
+      padding: 24px;
+      border: 5px solid #fff;
+      border-radius: 18px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.86), rgba(255,255,255,0.56)),
+        repeating-linear-gradient(90deg, rgba(77,163,255,0.08) 0 18px, transparent 18px 36px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .lab-stage::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 76px;
+      background: linear-gradient(180deg, transparent, rgba(56,194,125,0.2));
+    }
+
+    .professor {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 320px);
+      min-height: 320px;
+      justify-self: center;
+      display: grid;
+      place-items: end center;
+    }
+
+    .professor::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.92) 0 45%, rgba(255,214,107,0.45) 46% 70%, transparent 71%);
+    }
+
+    .professor-photo {
+      position: relative;
+      width: min(250px, 72vw);
+      max-height: 360px;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 12px rgba(35,49,77,0.2));
+    }
+
+    .speech {
+      position: relative;
+      z-index: 1;
+      align-self: center;
+      padding: 24px;
+      border: 5px solid #fff;
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 10px 0 rgba(35,49,77,0.12);
+    }
+
+    .speech h2 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 4vw, 42px);
+      letter-spacing: 0;
+    }
+
+    .speech p {
+      margin: 0;
+      font-size: clamp(18px, 2.7vw, 27px);
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .big-entry {
+      min-height: 210px;
+      padding: 24px 18px;
+      border: 6px solid #fff;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      transform: translateY(0);
+      transition: transform 140ms ease, box-shadow 140ms ease;
+      text-align: center;
+    }
+
+    .big-entry:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 0 rgba(35, 49, 77, 0.10), 0 28px 42px rgba(35, 49, 77, 0.2);
+    }
+
+    .big-entry:active {
+      transform: translateY(5px);
+      box-shadow: 0 8px 0 rgba(35, 49, 77, 0.12);
+    }
+
+    .entry-catch {
+      background: linear-gradient(160deg, #ff7b7b, #ffd66b);
+    }
+
+    .entry-evolve {
+      background: linear-gradient(160deg, #70e2a1, #6ec8ff);
+    }
+
+    .entry-dex {
+      background: linear-gradient(160deg, #b895ff, #78d8ff);
+    }
+
+    .entry-battle {
+      background: linear-gradient(160deg, #ff806d, #ffd66b);
+    }
+
+    .entry-icon {
+      display: grid;
+      place-items: center;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 12px;
+      border: 5px solid rgba(255,255,255,0.9);
+      border-radius: 50%;
+      background: rgba(255,255,255,0.62);
+      font-size: 48px;
+      font-weight: 1000;
+    }
+
+    .entry-icon img {
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+    }
+
+    .big-entry strong {
+      display: block;
+      font-size: clamp(26px, 3vw, 38px);
+      letter-spacing: 0;
+    }
+
+    .big-entry span {
+      display: block;
+      margin-top: 10px;
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 900;
+      color: rgba(35,49,77,0.76);
+    }
+
+    .panel {
+      min-height: calc(100vh - 120px);
+      padding: 20px;
+      border: 5px solid #fff;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.82);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      min-width: 0;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: 0;
+    }
+
+    .panel-title p {
+      margin: 4px 0 0;
+      color: #5a6880;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .progress-wrap {
+      margin: 18px 0 18px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 20px;
+      font-weight: 1000;
+    }
+
+    .progress-track {
+      height: 30px;
+      border: 4px solid #fff;
+      border-radius: 999px;
+      background: rgba(35,49,77,0.1);
+      overflow: hidden;
+      box-shadow: inset 0 4px 0 rgba(35,49,77,0.08);
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #6ed68c, #ffd66b, #ff8a7a);
+      transition: width 280ms ease;
+    }
+
+    .question-area {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
+      min-height: 390px;
+      padding: 10px;
+    }
+
+    .question-card {
+      width: min(780px, 100%);
+      padding: 26px;
+      border: 5px solid var(--line);
+      border-radius: 16px;
+      background: #fffdf7;
+      box-shadow: 0 12px 0 rgba(35,49,77,0.1);
+      text-align: center;
+    }
+
+    .subject-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: #e8f5ff;
+      color: #2765a3;
+      font-size: 19px;
+      font-weight: 1000;
+    }
+
+    .question-text {
+      min-height: 112px;
+      display: grid;
+      place-items: center;
+      margin: 16px 0;
+      font-size: clamp(32px, 6vw, 62px);
+      line-height: 1.1;
+      font-weight: 1000;
+      letter-spacing: 0;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .answer-button {
+      min-height: 92px;
+      padding: 12px;
+      border: 5px solid #fff;
+      border-radius: 14px;
+      background: #f0fbff;
+      box-shadow: 0 8px 0 rgba(35,49,77,0.13);
+      font-size: clamp(26px, 4vw, 44px);
+      font-weight: 1000;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    .answer-button:hover {
+      transform: translateY(-3px);
+      background: #fff4b9;
+    }
+
+    .answer-button.correct {
+      background: #9df0ba;
+    }
+
+    .answer-button.wrong {
+      background: #ffb0b6;
+      animation: shake 260ms ease;
+    }
+
+    .feedback {
+      min-height: 36px;
+      margin-top: 16px;
+      font-size: 22px;
+      font-weight: 1000;
+      color: #4a5a71;
+    }
+
+    .pokeball-stage {
+      display: grid;
+      place-items: center;
+      gap: 20px;
+      min-height: 440px;
+      text-align: center;
+    }
+
+    .pokeball {
+      position: relative;
+      width: min(320px, 78vw);
+      aspect-ratio: 1 / 1;
+      border: 10px solid var(--ink);
+      border-radius: 50%;
+      background:
+        linear-gradient(180deg, #f84953 0 46%, var(--ink) 46% 54%, #fff 54% 100%);
+      box-shadow: 0 18px 0 rgba(35,49,77,0.16);
+    }
+
+    .pokeball::before {
+      content: "";
+      position: absolute;
+      inset: 34%;
+      border: 10px solid var(--ink);
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .pokeball.throwing {
+      animation: ballShake 800ms ease-in-out 2;
+    }
+
+    .throw-button {
+      min-width: 260px;
+      min-height: 86px;
+      padding: 0 28px;
+      border: 6px solid #fff;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffd66b, #ff985d);
+      box-shadow: 0 10px 0 rgba(35,49,77,0.16);
+      font-size: clamp(30px, 4vw, 44px);
+      font-weight: 1000;
+    }
+
+    .evolve-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .poke-card {
+      position: relative;
+      min-height: 230px;
+      padding: 14px;
+      border: 5px solid #fff;
+      border-radius: 14px;
+      background: #fffdf7;
+      box-shadow: 0 8px 0 rgba(35,49,77,0.12);
+      text-align: center;
+    }
+
+    .poke-card.disabled {
+      cursor: default;
+      background: #eef5f1;
+      opacity: 0.88;
+    }
+
+    .evolved-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      min-height: 34px;
+      padding: 5px 10px;
+      border: 3px solid #fff;
+      border-radius: 999px;
+      background: #9df0ba;
+      box-shadow: 0 4px 0 rgba(35,49,77,0.12);
+      font-size: 15px;
+      font-weight: 1000;
+      color: #27563b;
+    }
+
+    .poke-card img {
+      width: min(130px, 70%);
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+
+    .poke-card strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 1000;
+    }
+
+    .poke-card span {
+      display: block;
+      margin-top: 8px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #5a6880;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 300px;
+      padding: 24px;
+      text-align: center;
+      color: #5a6880;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 1000;
+    }
+
+    .rocket-scene {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: center;
+      margin: 12px 0 20px;
+    }
+
+    .rocket-team {
+      padding: 16px;
+      border: 5px solid #fff;
+      border-radius: 16px;
+      background: #fff4f4;
+      box-shadow: 0 8px 0 rgba(35,49,77,0.12);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .rocket-team img {
+      display: block;
+      width: min(330px, 100%);
+      aspect-ratio: 4 / 3;
+      margin: 0 auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 10px rgba(35,49,77,0.14));
+    }
+
+    .battle-arena {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
+      gap: 16px;
+      align-items: center;
+      margin: 14px 0 20px;
+    }
+
+    .fighter {
+      min-height: 270px;
+      padding: 16px;
+      border: 5px solid #fff;
+      border-radius: 16px;
+      background: #fffdf7;
+      box-shadow: 0 8px 0 rgba(35,49,77,0.12);
+      text-align: center;
+    }
+
+    .fighter img {
+      width: min(160px, 80%);
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+
+    .fighter strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+      font-weight: 1000;
+    }
+
+    .hp-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 12px;
+    }
+
+    .hp-dot {
+      width: 20px;
+      height: 20px;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: #ff5b68;
+      box-shadow: 0 3px 0 rgba(35,49,77,0.12);
+    }
+
+    .hp-dot.empty {
+      background: #d7e1ea;
+    }
+
+    .versus {
+      display: grid;
+      place-items: center;
+      width: 82px;
+      height: 82px;
+      border: 5px solid #fff;
+      border-radius: 50%;
+      background: #ffd66b;
+      box-shadow: 0 8px 0 rgba(35,49,77,0.12);
+      font-size: 28px;
+      font-weight: 1000;
+    }
+
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 10px;
+    }
+
+    .dex-cell {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 118px;
+      padding: 8px;
+      border: 3px solid rgba(255,255,255,0.95);
+      border-radius: 10px;
+      background: #eaf5ff;
+      box-shadow: 0 5px 0 rgba(35,49,77,0.1);
+      overflow: hidden;
+    }
+
+    .dex-cell.locked {
+      background: #dbe4ed;
+    }
+
+    .dex-cell img {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      transition: filter 160ms ease, transform 160ms ease;
+    }
+
+    .dex-cell.locked img {
+      filter: brightness(0);
+      opacity: 0.8;
+    }
+
+    .dex-cell.unlocked:hover img {
+      transform: scale(1.08);
+    }
+
+    .dex-number {
+      position: absolute;
+      top: 6px;
+      left: 7px;
+      font-size: 14px;
+      font-weight: 1000;
+      color: rgba(35,49,77,0.55);
+    }
+
+    .dex-name {
+      position: absolute;
+      right: 6px;
+      bottom: 5px;
+      max-width: calc(100% - 12px);
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.74);
+      font-size: 13px;
+      font-weight: 1000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dex-hp {
+      position: absolute;
+      left: 7px;
+      bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.78);
+      font-size: 12px;
+      font-weight: 1000;
+      color: #ff4f64;
+    }
+
+    .hp-mini {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff5b68;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.85);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(35,49,77,0.46);
+    }
+
+    .modal.show {
+      display: grid;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(520px, 100%);
+      padding: 24px;
+      border: 6px solid #fff;
+      border-radius: 18px;
+      background: #fffdf3;
+      box-shadow: var(--shadow);
+      text-align: center;
+      animation: bounceIn 360ms ease both;
+    }
+
+    .modal-card.wide {
+      width: min(860px, 100%);
+    }
+
+    .modal-card.celebrate::before,
+    .modal-card.celebrate::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(#ff5b68 0 12deg, #ffd66b 12deg 24deg, #4da3ff 24deg 36deg, #6ed68c 36deg 48deg);
+      opacity: 0.22;
+      animation: spin 3s linear infinite;
+    }
+
+    .modal-card.celebrate::before {
+      left: -62px;
+      top: -62px;
+    }
+
+    .modal-card.celebrate::after {
+      right: -62px;
+      bottom: -62px;
+    }
+
+    .modal-card img {
+      position: relative;
+      z-index: 1;
+      width: min(260px, 82%);
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      filter: drop-shadow(0 16px 12px rgba(35,49,77,0.16));
+    }
+
+    .modal-card h3 {
+      position: relative;
+      z-index: 1;
+      margin: 8px 0;
+      font-size: clamp(30px, 6vw, 48px);
+      letter-spacing: 0;
+    }
+
+    .modal-card p {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 16px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #5a6880;
+    }
+
+    .modal-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .primary-button {
+      min-height: 62px;
+      min-width: 150px;
+      padding: 0 20px;
+      border: 4px solid #fff;
+      border-radius: 12px;
+      background: #8bdcff;
+      box-shadow: 0 7px 0 rgba(35,49,77,0.14);
+      font-size: 22px;
+      font-weight: 1000;
+    }
+
+    .master-list {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-height: min(52vh, 430px);
+      overflow: auto;
+      padding: 4px;
+      margin: 12px 0;
+    }
+
+    .master-choice {
+      min-height: 142px;
+      padding: 8px;
+      border: 4px solid #fff;
+      border-radius: 12px;
+      background: #f5f0ff;
+      box-shadow: 0 5px 0 rgba(35,49,77,0.12);
+      font-size: 15px;
+      font-weight: 1000;
+    }
+
+    .master-choice img {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 6px;
+    }
+
+    .evolution-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle, #fff 0 22%, rgba(255,255,255,0.72) 23% 46%, transparent 47%);
+    }
+
+    .evolution-flash.active {
+      animation: flash 1200ms ease;
+    }
+
+    .hidden-tools {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    @keyframes ballShake {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      20% { transform: rotate(-16deg) translateX(-14px); }
+      40% { transform: rotate(14deg) translateX(12px); }
+      60% { transform: rotate(-10deg) translateX(-9px); }
+      80% { transform: rotate(8deg) translateX(8px); }
+    }
+
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.76); }
+      70% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes flash {
+      0% { opacity: 0; transform: scale(0.2); }
+      35% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0; transform: scale(2.2); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @media (max-width: 840px) {
+      .topbar,
+      .panel-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .utility-row {
+        justify-content: flex-start;
+      }
+
+      .lab-stage {
+        grid-template-columns: 1fr;
+      }
+
+      .professor {
+        width: min(250px, 72vw);
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .big-entry {
+        min-height: 168px;
+      }
+
+      .rocket-scene,
+      .battle-arena {
+        grid-template-columns: 1fr;
+      }
+
+      .versus {
+        justify-self: center;
+      }
+
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        padding: 14px;
+      }
+
+      .answers {
+        grid-template-columns: 1fr;
+      }
+
+      .question-card,
+      .panel,
+      .lab-stage {
+        padding: 14px;
+      }
+
+      .dex-grid {
+        grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+      }
+
+      .dex-cell {
+        min-height: 98px;
+      }
+
+      .dex-cell img {
+        width: 64px;
+        height: 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="professor-badge" aria-hidden="true">木</div>
+        <div>
+          <h1>大木博士的研究所</h1>
+          <p class="subtitle">答题、收服、进化，点一点就能玩</p>
+        </div>
+      </div>
+      <div class="utility-row">
+        <button class="small-button" id="homeBtn" type="button">回研究所</button>
+        <button class="small-button" id="saveBtn" type="button">保存进度</button>
+        <button class="small-button" id="exportSaveBtn" type="button">导出存档</button>
+        <button class="small-button" id="importSaveBtn" type="button">导入存档</button>
+        <button class="small-button" id="masterBallBtn" type="button">大师球 x0</button>
+        <button class="small-button" id="templateBtn" type="button">题库模板</button>
+        <button class="small-button" id="importBtn" type="button">导入题库</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="screen active" id="homeScreen">
+        <div class="lab">
+          <div class="lab-stage">
+            <div class="professor" aria-label="大木博士">
+              <img
+                class="professor-photo"
+                src="assets/ui/professor-oak.png"
+                data-fallback-src="https://archives.bulbagarden.net/media/upload/3/30/FireRed_LeafGreen_Professor_Oak.png"
+                onerror="this.onerror=null;this.src=this.dataset.fallbackSrc;"
+                alt="大木博士"
+              >
+            </div>
+            <div class="speech">
+              <h2>今天想做什么研究？</h2>
+              <p>每答对一道题，宝可梦都会更靠近你。答错也没关系，博士会马上换一道同类小题继续练习。</p>
+            </div>
+          </div>
+          <div class="menu-grid" aria-label="四个游戏入口">
+            <button class="big-entry entry-catch" id="goCatch" type="button">
+              <span class="entry-icon" aria-hidden="true"><img src="assets/ui/poke-ball.png" data-fallback-src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc;" alt=""></span>
+              <strong>收服宝可梦</strong>
+              <span>答对 10 题，投出精灵球</span>
+            </button>
+            <button class="big-entry entry-evolve" id="goEvolve" type="button">
+              <span class="entry-icon" aria-hidden="true"><img src="assets/ui/poke-ball.png" data-fallback-src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc;" alt=""></span>
+              <strong>宝可梦进化</strong>
+              <span>培养已解锁的伙伴</span>
+            </button>
+            <button class="big-entry entry-dex" id="goDex" type="button">
+              <span class="entry-icon" aria-hidden="true"><img src="assets/ui/poke-ball.png" data-fallback-src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc;" alt=""></span>
+              <strong>宝可梦图鉴</strong>
+              <span>查看扩展收集格</span>
+            </button>
+            <button class="big-entry entry-battle" id="goRocketBattle" type="button">
+              <span class="entry-icon" aria-hidden="true"><img src="assets/ui/poke-ball.png" data-fallback-src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc;" alt=""></span>
+              <strong>宝可梦对战</strong>
+              <span>挑战火箭队，胜利收服</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="catchScreen">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2>收服宝可梦</h2>
+              <p>答对 10 道题后，就能投掷精灵球。</p>
+            </div>
+            <button class="small-button" id="restartCatchBtn" type="button">重新开始</button>
+          </div>
+          <div class="progress-wrap" id="catchProgressWrap"></div>
+          <div class="question-area" id="catchArea"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="evolveScreen">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2>宝可梦进化</h2>
+              <p>已收服和已进化的伙伴都会出现在这里。</p>
+            </div>
+            <button class="small-button" id="refreshEvolveBtn" type="button">刷新伙伴</button>
+          </div>
+          <div id="evolveContent"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="challengeScreen">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2 id="challengeTitle">进化挑战</h2>
+              <p id="challengeHint">答对足够多的小题，开启进化白光。</p>
+            </div>
+            <button class="small-button" id="cancelChallengeBtn" type="button">返回进化</button>
+          </div>
+          <div class="progress-wrap" id="challengeProgressWrap"></div>
+          <div class="question-area" id="challengeArea"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="dexScreen">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2>大木博士图鉴</h2>
+              <p id="dexCount">已发现 0 / 扩展图鉴</p>
+            </div>
+          </div>
+          <div class="dex-grid" id="dexGrid"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="rocketBattleScreen">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2>宝可梦对战</h2>
+              <p id="rocketBattleHint">火箭队会派出一只还没有收服的宝可梦。</p>
+            </div>
+            <button class="small-button" id="restartRocketBattleBtn" type="button">重新开始</button>
+          </div>
+          <div id="rocketBattleContent"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="modal-card" id="modalCard">
+      <img id="modalImage" alt="" />
+      <h3 id="modalTitle"></h3>
+      <p id="modalText"></p>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <div class="evolution-flash" id="evolutionFlash"></div>
+
+  <div class="hidden-tools" aria-hidden="true">
+    <input id="questionImportInput" type="file" accept=".json,.csv,.xlsx,.xls,.html,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/html" />
+    <input id="saveImportInput" type="file" accept=".json,application/json" />
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    "use strict";
+
+    const REMOTE_ART_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/";
+    const LOCAL_ART_URL = "assets/pokemon/official-artwork/";
+    const SAVE_KEY = "oakPokemonEduGameSaveV1";
+    const SAVE_BACKUP_KEY = "oakPokemonEduGameSaveBackupV1";
+    const SAVE_HISTORY_KEY = "oakPokemonEduGameSaveHistoryV1";
+    const MANUAL_UNLOCK_IDS = [
+      32, 58, 66, 67, 68, 69, 79, 95, 107, 111, 122, 123, 125, 129, 130, 137, 143,
+      147, 148, 149,
+      150, 229, 486, 717, 888, 889, 890, 937
+    ];
+
+    const pokemonSeed = [
+      { id: 1, name: "妙蛙种子", stage: 1, nextEvolId: 2 },
+      { id: 2, name: "妙蛙草", stage: 2, nextEvolId: 3 },
+      { id: 3, name: "妙蛙花", stage: 3, nextEvolId: null },
+      { id: 4, name: "小火龙", stage: 1, nextEvolId: 5 },
+      { id: 5, name: "火恐龙", stage: 2, nextEvolId: 6 },
+      { id: 6, name: "喷火龙", stage: 3, nextEvolId: null },
+      { id: 7, name: "杰尼龟", stage: 1, nextEvolId: 8 },
+      { id: 8, name: "卡咪龟", stage: 2, nextEvolId: 9 },
+      { id: 9, name: "水箭龟", stage: 3, nextEvolId: null },
+      { id: 10, name: "绿毛虫", stage: 1, nextEvolId: 11 },
+      { id: 11, name: "铁甲蛹", stage: 2, nextEvolId: 12 },
+      { id: 12, name: "巴大蝶", stage: 3, nextEvolId: null },
+      { id: 13, name: "独角虫", stage: 1, nextEvolId: 14 },
+      { id: 14, name: "铁壳蛹", stage: 2, nextEvolId: 15 },
+      { id: 15, name: "大针蜂", stage: 3, nextEvolId: null },
+      { id: 16, name: "波波", stage: 1, nextEvolId: 17 },
+      { id: 17, name: "比比鸟", stage: 2, nextEvolId: 18 },
+      { id: 18, name: "大比鸟", stage: 3, nextEvolId: null },
+      { id: 19, name: "小拉达", stage: 1, nextEvolId: 20 },
+      { id: 20, name: "拉达", stage: 2, nextEvolId: null },
+      { id: 21, name: "烈雀", stage: 1, nextEvolId: 22 },
+      { id: 22, name: "大嘴雀", stage: 2, nextEvolId: null },
+      { id: 23, name: "阿柏蛇", stage: 1, nextEvolId: 24 },
+      { id: 24, name: "阿柏怪", stage: 2, nextEvolId: null },
+      { id: 25, name: "皮卡丘", stage: 1, nextEvolId: 26 },
+      { id: 26, name: "雷丘", stage: 2, nextEvolId: null },
+      { id: 27, name: "穿山鼠", stage: 1, nextEvolId: 28 },
+      { id: 28, name: "穿山王", stage: 2, nextEvolId: null },
+      { id: 29, name: "尼多兰", stage: 1, nextEvolId: 30 },
+      { id: 30, name: "尼多娜", stage: 2, nextEvolId: 31 },
+      { id: 31, name: "尼多后", stage: 3, nextEvolId: null }
+      // 后续可按同样结构补齐 32-151：{ id, name, stage, nextEvolId }。
+    ];
+
+    const genOneExtraPokemon = [
+      { id: 32, name: "尼多朗", stage: 1, nextEvolId: 33 },
+      { id: 33, name: "尼多力诺", stage: 2, nextEvolId: 34 },
+      { id: 34, name: "尼多王", stage: 3, nextEvolId: null },
+      { id: 35, name: "皮皮", stage: 1, nextEvolId: 36 },
+      { id: 36, name: "皮可西", stage: 2, nextEvolId: null },
+      { id: 37, name: "六尾", stage: 1, nextEvolId: 38 },
+      { id: 38, name: "九尾", stage: 2, nextEvolId: null },
+      { id: 39, name: "胖丁", stage: 1, nextEvolId: 40 },
+      { id: 40, name: "胖可丁", stage: 2, nextEvolId: null },
+      { id: 41, name: "超音蝠", stage: 1, nextEvolId: 42 },
+      { id: 42, name: "大嘴蝠", stage: 2, nextEvolId: null },
+      { id: 43, name: "走路草", stage: 1, nextEvolId: 44 },
+      { id: 44, name: "臭臭花", stage: 2, nextEvolId: 45 },
+      { id: 45, name: "霸王花", stage: 3, nextEvolId: null },
+      { id: 46, name: "派拉斯", stage: 1, nextEvolId: 47 },
+      { id: 47, name: "派拉斯特", stage: 2, nextEvolId: null },
+      { id: 48, name: "毛球", stage: 1, nextEvolId: 49 },
+      { id: 49, name: "摩鲁蛾", stage: 2, nextEvolId: null },
+      { id: 50, name: "地鼠", stage: 1, nextEvolId: 51 },
+      { id: 51, name: "三地鼠", stage: 2, nextEvolId: null },
+      { id: 52, name: "喵喵", stage: 1, nextEvolId: 53 },
+      { id: 53, name: "猫老大", stage: 2, nextEvolId: null },
+      { id: 54, name: "可达鸭", stage: 1, nextEvolId: 55 },
+      { id: 55, name: "哥达鸭", stage: 2, nextEvolId: null },
+      { id: 56, name: "猴怪", stage: 1, nextEvolId: 57 },
+      { id: 57, name: "火暴猴", stage: 2, nextEvolId: null },
+      { id: 58, name: "卡蒂狗", stage: 1, nextEvolId: 59 },
+      { id: 59, name: "风速狗", stage: 2, nextEvolId: null },
+      { id: 60, name: "蚊香蝌蚪", stage: 1, nextEvolId: 61 },
+      { id: 61, name: "蚊香君", stage: 2, nextEvolId: 62 },
+      { id: 62, name: "蚊香泳士", stage: 3, nextEvolId: null },
+      { id: 63, name: "凯西", stage: 1, nextEvolId: 64 },
+      { id: 64, name: "勇基拉", stage: 2, nextEvolId: 65 },
+      { id: 65, name: "胡地", stage: 3, nextEvolId: null },
+      { id: 66, name: "腕力", stage: 1, nextEvolId: 67 },
+      { id: 67, name: "豪力", stage: 2, nextEvolId: 68 },
+      { id: 68, name: "怪力", stage: 3, nextEvolId: null },
+      { id: 69, name: "喇叭芽", stage: 1, nextEvolId: 70 },
+      { id: 70, name: "口呆花", stage: 2, nextEvolId: 71 },
+      { id: 71, name: "大食花", stage: 3, nextEvolId: null },
+      { id: 72, name: "玛瑙水母", stage: 1, nextEvolId: 73 },
+      { id: 73, name: "毒刺水母", stage: 2, nextEvolId: null },
+      { id: 74, name: "小拳石", stage: 1, nextEvolId: 75 },
+      { id: 75, name: "隆隆石", stage: 2, nextEvolId: 76 },
+      { id: 76, name: "隆隆岩", stage: 3, nextEvolId: null },
+      { id: 77, name: "小火马", stage: 1, nextEvolId: 78 },
+      { id: 78, name: "烈焰马", stage: 2, nextEvolId: null },
+      { id: 79, name: "呆呆兽", stage: 1, nextEvolId: 80 },
+      { id: 80, name: "呆壳兽", stage: 2, nextEvolId: null },
+      { id: 81, name: "小磁怪", stage: 1, nextEvolId: 82 },
+      { id: 82, name: "三合一磁怪", stage: 2, nextEvolId: null },
+      { id: 83, name: "大葱鸭", stage: 1, nextEvolId: null },
+      { id: 84, name: "嘟嘟", stage: 1, nextEvolId: 85 },
+      { id: 85, name: "嘟嘟利", stage: 2, nextEvolId: null },
+      { id: 86, name: "小海狮", stage: 1, nextEvolId: 87 },
+      { id: 87, name: "白海狮", stage: 2, nextEvolId: null },
+      { id: 88, name: "臭泥", stage: 1, nextEvolId: 89 },
+      { id: 89, name: "臭臭泥", stage: 2, nextEvolId: null },
+      { id: 90, name: "大舌贝", stage: 1, nextEvolId: 91 },
+      { id: 91, name: "刺甲贝", stage: 2, nextEvolId: null },
+      { id: 92, name: "鬼斯", stage: 1, nextEvolId: 93 },
+      { id: 93, name: "鬼斯通", stage: 2, nextEvolId: 94 },
+      { id: 94, name: "耿鬼", stage: 3, nextEvolId: null },
+      { id: 95, name: "大岩蛇", stage: 1, nextEvolId: null },
+      { id: 96, name: "催眠貘", stage: 1, nextEvolId: 97 },
+      { id: 97, name: "引梦貘人", stage: 2, nextEvolId: null },
+      { id: 98, name: "大钳蟹", stage: 1, nextEvolId: 99 },
+      { id: 99, name: "巨钳蟹", stage: 2, nextEvolId: null },
+      { id: 100, name: "霹雳电球", stage: 1, nextEvolId: 101 },
+      { id: 101, name: "顽皮雷弹", stage: 2, nextEvolId: null },
+      { id: 102, name: "蛋蛋", stage: 1, nextEvolId: 103 },
+      { id: 103, name: "椰蛋树", stage: 2, nextEvolId: null },
+      { id: 104, name: "卡拉卡拉", stage: 1, nextEvolId: 105 },
+      { id: 105, name: "嘎啦嘎啦", stage: 2, nextEvolId: null },
+      { id: 106, name: "飞腿郎", stage: 1, nextEvolId: null },
+      { id: 107, name: "快拳郎", stage: 1, nextEvolId: null },
+      { id: 108, name: "大舌头", stage: 1, nextEvolId: null },
+      { id: 109, name: "瓦斯弹", stage: 1, nextEvolId: 110 },
+      { id: 110, name: "双弹瓦斯", stage: 2, nextEvolId: null },
+      { id: 111, name: "独角犀牛", stage: 1, nextEvolId: 112 },
+      { id: 112, name: "钻角犀兽", stage: 2, nextEvolId: null },
+      { id: 113, name: "吉利蛋", stage: 1, nextEvolId: null },
+      { id: 114, name: "蔓藤怪", stage: 1, nextEvolId: null },
+      { id: 115, name: "袋兽", stage: 1, nextEvolId: null },
+      { id: 116, name: "墨海马", stage: 1, nextEvolId: 117 },
+      { id: 117, name: "海刺龙", stage: 2, nextEvolId: null },
+      { id: 118, name: "角金鱼", stage: 1, nextEvolId: 119 },
+      { id: 119, name: "金鱼王", stage: 2, nextEvolId: null },
+      { id: 120, name: "海星星", stage: 1, nextEvolId: 121 },
+      { id: 121, name: "宝石海星", stage: 2, nextEvolId: null },
+      { id: 122, name: "魔墙人偶", stage: 1, nextEvolId: null },
+      { id: 123, name: "飞天螳螂", stage: 1, nextEvolId: null },
+      { id: 124, name: "迷唇姐", stage: 1, nextEvolId: null },
+      { id: 125, name: "电击兽", stage: 1, nextEvolId: null },
+      { id: 126, name: "鸭嘴火兽", stage: 1, nextEvolId: null },
+      { id: 127, name: "凯罗斯", stage: 1, nextEvolId: null },
+      { id: 128, name: "肯泰罗", stage: 1, nextEvolId: null },
+      { id: 129, name: "鲤鱼王", stage: 1, nextEvolId: 130 },
+      { id: 130, name: "暴鲤龙", stage: 2, nextEvolId: null },
+      { id: 131, name: "拉普拉斯", stage: 1, nextEvolId: null },
+      { id: 132, name: "百变怪", stage: 1, nextEvolId: null },
+      { id: 133, name: "伊布", stage: 1, nextEvolId: 134 },
+      { id: 134, name: "水伊布", stage: 2, nextEvolId: null },
+      { id: 135, name: "雷伊布", stage: 2, nextEvolId: null },
+      { id: 136, name: "火伊布", stage: 2, nextEvolId: null },
+      { id: 137, name: "多边兽", stage: 1, nextEvolId: null },
+      { id: 138, name: "菊石兽", stage: 1, nextEvolId: 139 },
+      { id: 139, name: "多刺菊石兽", stage: 2, nextEvolId: null },
+      { id: 140, name: "化石盔", stage: 1, nextEvolId: 141 },
+      { id: 141, name: "镰刀盔", stage: 2, nextEvolId: null },
+      { id: 142, name: "化石翼龙", stage: 1, nextEvolId: null },
+      { id: 143, name: "卡比兽", stage: 1, nextEvolId: null },
+      { id: 144, name: "急冻鸟", stage: 1, nextEvolId: null },
+      { id: 145, name: "闪电鸟", stage: 1, nextEvolId: null },
+      { id: 146, name: "火焰鸟", stage: 1, nextEvolId: null },
+      { id: 147, name: "迷你龙", stage: 1, nextEvolId: 148 },
+      { id: 148, name: "哈克龙", stage: 2, nextEvolId: 149 },
+      { id: 149, name: "快龙", stage: 3, nextEvolId: null },
+      { id: 150, name: "超梦", stage: 1, nextEvolId: null },
+      { id: 151, name: "梦幻", stage: 1, nextEvolId: null }
+    ];
+
+    const legendaryPokemon = [
+      { id: 243, name: "雷公", stage: 1, nextEvolId: null },
+      { id: 244, name: "炎帝", stage: 1, nextEvolId: null },
+      { id: 245, name: "水君", stage: 1, nextEvolId: null },
+      { id: 249, name: "洛奇亚", stage: 1, nextEvolId: null },
+      { id: 250, name: "凤王", stage: 1, nextEvolId: null },
+      { id: 251, name: "时拉比", stage: 1, nextEvolId: null },
+      { id: 377, name: "雷吉洛克", stage: 1, nextEvolId: null },
+      { id: 378, name: "雷吉艾斯", stage: 1, nextEvolId: null },
+      { id: 379, name: "雷吉斯奇鲁", stage: 1, nextEvolId: null },
+      { id: 380, name: "拉帝亚斯", stage: 1, nextEvolId: null },
+      { id: 381, name: "拉帝欧斯", stage: 1, nextEvolId: null },
+      { id: 382, name: "盖欧卡", stage: 1, nextEvolId: null },
+      { id: 383, name: "固拉多", stage: 1, nextEvolId: null },
+      { id: 384, name: "烈空坐", stage: 1, nextEvolId: null },
+      { id: 385, name: "基拉祈", stage: 1, nextEvolId: null },
+      { id: 386, name: "代欧奇希斯", stage: 1, nextEvolId: null },
+      { id: 480, name: "由克希", stage: 1, nextEvolId: null },
+      { id: 481, name: "艾姆利多", stage: 1, nextEvolId: null },
+      { id: 482, name: "亚克诺姆", stage: 1, nextEvolId: null },
+      { id: 483, name: "帝牙卢卡", stage: 1, nextEvolId: null },
+      { id: 484, name: "帕路奇亚", stage: 1, nextEvolId: null },
+      { id: 485, name: "席多蓝恩", stage: 1, nextEvolId: null },
+      { id: 486, name: "雷吉奇卡斯", stage: 1, nextEvolId: null },
+      { id: 487, name: "骑拉帝纳", stage: 1, nextEvolId: null },
+      { id: 488, name: "克雷色利亚", stage: 1, nextEvolId: null },
+      { id: 489, name: "霏欧纳", stage: 1, nextEvolId: null },
+      { id: 490, name: "玛纳霏", stage: 1, nextEvolId: null },
+      { id: 491, name: "达克莱伊", stage: 1, nextEvolId: null },
+      { id: 492, name: "谢米", stage: 1, nextEvolId: null },
+      { id: 493, name: "阿尔宙斯", stage: 1, nextEvolId: null },
+      { id: 638, name: "勾帕路翁", stage: 1, nextEvolId: null },
+      { id: 639, name: "代拉基翁", stage: 1, nextEvolId: null },
+      { id: 640, name: "毕力吉翁", stage: 1, nextEvolId: null },
+      { id: 641, name: "龙卷云", stage: 1, nextEvolId: null },
+      { id: 642, name: "雷电云", stage: 1, nextEvolId: null },
+      { id: 643, name: "莱希拉姆", stage: 1, nextEvolId: null },
+      { id: 644, name: "捷克罗姆", stage: 1, nextEvolId: null },
+      { id: 645, name: "土地云", stage: 1, nextEvolId: null },
+      { id: 646, name: "酋雷姆", stage: 1, nextEvolId: null },
+      { id: 647, name: "凯路迪欧", stage: 1, nextEvolId: null },
+      { id: 648, name: "美洛耶塔", stage: 1, nextEvolId: null },
+      { id: 649, name: "盖诺赛克特", stage: 1, nextEvolId: null },
+      { id: 716, name: "哲尔尼亚斯", stage: 1, nextEvolId: null },
+      { id: 717, name: "伊裴尔塔尔", stage: 1, nextEvolId: null },
+      { id: 718, name: "基格尔德", stage: 1, nextEvolId: null },
+      { id: 719, name: "蒂安希", stage: 1, nextEvolId: null },
+      { id: 720, name: "胡帕", stage: 1, nextEvolId: null },
+      { id: 721, name: "波尔凯尼恩", stage: 1, nextEvolId: null },
+      { id: 785, name: "卡璞・鸣鸣", stage: 1, nextEvolId: null },
+      { id: 786, name: "卡璞・蝶蝶", stage: 1, nextEvolId: null },
+      { id: 787, name: "卡璞・哞哞", stage: 1, nextEvolId: null },
+      { id: 788, name: "卡璞・鳍鳍", stage: 1, nextEvolId: null },
+      { id: 789, name: "科斯莫古", stage: 1, nextEvolId: 790 },
+      { id: 790, name: "科斯莫姆", stage: 2, nextEvolId: 791 },
+      { id: 791, name: "索尔迦雷欧", stage: 3, nextEvolId: null },
+      { id: 792, name: "露奈雅拉", stage: 3, nextEvolId: null },
+      { id: 800, name: "奈克洛兹玛", stage: 1, nextEvolId: null },
+      { id: 801, name: "玛机雅娜", stage: 1, nextEvolId: null },
+      { id: 802, name: "玛夏多", stage: 1, nextEvolId: null },
+      { id: 888, name: "苍响", stage: 1, nextEvolId: null },
+      { id: 889, name: "藏玛然特", stage: 1, nextEvolId: null },
+      { id: 890, name: "无极汰那", stage: 1, nextEvolId: null },
+      { id: 891, name: "熊徒弟", stage: 1, nextEvolId: 892 },
+      { id: 892, name: "武道熊师", stage: 2, nextEvolId: null },
+      { id: 893, name: "萨戮德", stage: 1, nextEvolId: null },
+      { id: 894, name: "雷吉艾勒奇", stage: 1, nextEvolId: null },
+      { id: 895, name: "雷吉铎拉戈", stage: 1, nextEvolId: null },
+      { id: 896, name: "雪暴马", stage: 1, nextEvolId: null },
+      { id: 897, name: "灵幽马", stage: 1, nextEvolId: null },
+      { id: 898, name: "蕾冠王", stage: 1, nextEvolId: null },
+      { id: 905, name: "眷恋云", stage: 1, nextEvolId: null },
+      { id: 1001, name: "古简蜗", stage: 1, nextEvolId: null },
+      { id: 1002, name: "古剑豹", stage: 1, nextEvolId: null },
+      { id: 1003, name: "古鼎鹿", stage: 1, nextEvolId: null },
+      { id: 1004, name: "古玉鱼", stage: 1, nextEvolId: null },
+      { id: 1007, name: "故勒顿", stage: 1, nextEvolId: null },
+      { id: 1008, name: "密勒顿", stage: 1, nextEvolId: null },
+      { id: 1009, name: "波荡水", stage: 1, nextEvolId: null },
+      { id: 1010, name: "铁斑叶", stage: 1, nextEvolId: null },
+      { id: 1020, name: "破空焰", stage: 1, nextEvolId: null },
+      { id: 1021, name: "猛雷鼓", stage: 1, nextEvolId: null },
+      { id: 1022, name: "铁磐岩", stage: 1, nextEvolId: null },
+      { id: 1023, name: "铁头壳", stage: 1, nextEvolId: null },
+      { id: 1024, name: "太乐巴戈斯", stage: 1, nextEvolId: null },
+      { id: 1025, name: "桃歹郎", stage: 1, nextEvolId: null }
+    ];
+
+    const fireTypePokemon = [
+      { id: 155, name: "火球鼠", stage: 1, nextEvolId: 156 },
+      { id: 156, name: "火岩鼠", stage: 2, nextEvolId: 157 },
+      { id: 157, name: "火暴兽", stage: 3, nextEvolId: null },
+      { id: 218, name: "熔岩虫", stage: 1, nextEvolId: 219 },
+      { id: 219, name: "熔岩蜗牛", stage: 2, nextEvolId: null },
+      { id: 228, name: "戴鲁比", stage: 1, nextEvolId: 229 },
+      { id: 229, name: "黑鲁加", stage: 2, nextEvolId: null },
+      { id: 240, name: "鸭嘴宝宝", stage: 1, nextEvolId: 126 },
+      { id: 255, name: "火稚鸡", stage: 1, nextEvolId: 256 },
+      { id: 256, name: "力壮鸡", stage: 2, nextEvolId: 257 },
+      { id: 257, name: "火焰鸡", stage: 3, nextEvolId: null },
+      { id: 322, name: "呆火驼", stage: 1, nextEvolId: 323 },
+      { id: 323, name: "喷火驼", stage: 2, nextEvolId: null },
+      { id: 324, name: "煤炭龟", stage: 1, nextEvolId: null },
+      { id: 390, name: "小火焰猴", stage: 1, nextEvolId: 391 },
+      { id: 391, name: "猛火猴", stage: 2, nextEvolId: 392 },
+      { id: 392, name: "烈焰猴", stage: 3, nextEvolId: null },
+      { id: 467, name: "鸭嘴炎兽", stage: 2, nextEvolId: null },
+      { id: 494, name: "比克提尼", stage: 1, nextEvolId: null },
+      { id: 498, name: "暖暖猪", stage: 1, nextEvolId: 499 },
+      { id: 499, name: "炒炒猪", stage: 2, nextEvolId: 500 },
+      { id: 500, name: "炎武王", stage: 3, nextEvolId: null },
+      { id: 513, name: "爆香猴", stage: 1, nextEvolId: 514 },
+      { id: 514, name: "爆香猿", stage: 2, nextEvolId: null },
+      { id: 554, name: "火红不倒翁", stage: 1, nextEvolId: 555 },
+      { id: 555, name: "达摩狒狒", stage: 2, nextEvolId: null },
+      { id: 607, name: "烛光灵", stage: 1, nextEvolId: 608 },
+      { id: 608, name: "灯火幽灵", stage: 2, nextEvolId: 609 },
+      { id: 609, name: "水晶灯火灵", stage: 3, nextEvolId: null },
+      { id: 631, name: "熔蚁兽", stage: 1, nextEvolId: null },
+      { id: 636, name: "燃烧虫", stage: 1, nextEvolId: 637 },
+      { id: 637, name: "火神蛾", stage: 2, nextEvolId: null },
+      { id: 653, name: "火狐狸", stage: 1, nextEvolId: 654 },
+      { id: 654, name: "长尾火狐", stage: 2, nextEvolId: 655 },
+      { id: 655, name: "妖火红狐", stage: 3, nextEvolId: null },
+      { id: 662, name: "火箭雀", stage: 2, nextEvolId: 663 },
+      { id: 663, name: "烈箭鹰", stage: 3, nextEvolId: null },
+      { id: 667, name: "小狮狮", stage: 1, nextEvolId: 668 },
+      { id: 668, name: "火炎狮", stage: 2, nextEvolId: null },
+      { id: 725, name: "火斑喵", stage: 1, nextEvolId: 726 },
+      { id: 726, name: "炎热喵", stage: 2, nextEvolId: 727 },
+      { id: 727, name: "炽焰咆哮虎", stage: 3, nextEvolId: null },
+      { id: 741, name: "花舞鸟", stage: 1, nextEvolId: null },
+      { id: 757, name: "夜盗火蜥", stage: 1, nextEvolId: 758 },
+      { id: 758, name: "焰后蜥", stage: 2, nextEvolId: null },
+      { id: 776, name: "爆焰龟兽", stage: 1, nextEvolId: null },
+      { id: 806, name: "砰头小丑", stage: 1, nextEvolId: null },
+      { id: 813, name: "炎兔儿", stage: 1, nextEvolId: 814 },
+      { id: 814, name: "腾蹴小将", stage: 2, nextEvolId: 815 },
+      { id: 815, name: "闪焰王牌", stage: 3, nextEvolId: null },
+      { id: 838, name: "大炭车", stage: 2, nextEvolId: 839 },
+      { id: 839, name: "巨炭山", stage: 3, nextEvolId: null },
+      { id: 850, name: "烧火蚣", stage: 1, nextEvolId: 851 },
+      { id: 851, name: "焚焰蚣", stage: 2, nextEvolId: null },
+      { id: 909, name: "呆火鳄", stage: 1, nextEvolId: 910 },
+      { id: 910, name: "炙烫鳄", stage: 2, nextEvolId: 911 },
+      { id: 911, name: "骨纹巨声鳄", stage: 3, nextEvolId: null },
+      { id: 935, name: "炭小侍", stage: 1, nextEvolId: 936 },
+      { id: 936, name: "红莲铠骑", stage: 2, nextEvolId: null },
+      { id: 937, name: "苍炎刃鬼", stage: 2, nextEvolId: null },
+      { id: 952, name: "狠辣椒", stage: 2, nextEvolId: null },
+      { id: 994, name: "铁毒蛾", stage: 1, nextEvolId: null }
+    ];
+
+    // 战力参考 PokeAPI 的 stats.base_stat 总和；常见/高战力宝可梦用已知总和校准，其余按进化阶段估算。
+    const BASE_POWER_OVERRIDES = {
+      3: 525, 6: 534, 9: 530, 12: 395, 15: 395, 18: 479, 25: 320, 26: 485,
+      31: 505, 34: 505, 36: 483, 38: 505, 45: 490, 59: 555, 65: 500, 68: 505,
+      71: 490, 76: 495, 80: 490, 82: 465, 91: 525, 94: 500, 95: 385, 103: 530,
+      112: 485, 113: 450, 121: 520, 123: 500, 125: 490, 126: 495, 129: 200,
+      130: 540, 131: 535, 133: 325, 134: 525, 135: 525, 136: 525, 137: 395,
+      142: 515, 143: 540, 144: 580, 145: 580, 146: 580, 149: 600, 150: 680,
+      151: 600, 157: 534, 229: 500, 243: 580, 244: 580, 245: 580, 249: 680,
+      250: 680, 251: 600, 384: 680, 386: 600, 392: 534, 483: 680, 484: 680,
+      486: 670, 493: 720, 500: 528, 643: 680, 644: 680, 646: 660, 717: 680,
+      791: 680, 792: 680, 800: 600, 888: 670, 889: 670, 890: 690, 937: 525,
+      1007: 670, 1008: 670, 1024: 700
+    };
+
+    let questionBank = [
+      { id: "math-1", subject: "math", subjectName: "数学", prompt: "2 + 1 = ?", options: ["2", "3", "4", "5"], answer: "3" },
+      { id: "math-2", subject: "math", subjectName: "数学", prompt: "5 - 2 = ?", options: ["1", "2", "3", "4"], answer: "3" },
+      { id: "math-3", subject: "math", subjectName: "数学", prompt: "1 + 4 = ?", options: ["3", "4", "5", "6"], answer: "5" },
+      { id: "math-4", subject: "math", subjectName: "数学", prompt: "4 - 1 = ?", options: ["2", "3", "4", "5"], answer: "3" },
+      { id: "english-1", subject: "english", subjectName: "英语", prompt: "哪个是字母 A ?", options: ["A", "B", "C", "D"], answer: "A" },
+      { id: "english-2", subject: "english", subjectName: "英语", prompt: "哪个是字母 C ?", options: ["O", "C", "G", "Q"], answer: "C" },
+      { id: "english-3", subject: "english", subjectName: "英语", prompt: "B 后面是哪个字母 ?", options: ["A", "C", "D", "E"], answer: "C" },
+      { id: "chinese-1", subject: "chinese", subjectName: "语文", prompt: "哪个字像太阳 ?", options: ["月", "日", "山", "水"], answer: "日" },
+      { id: "chinese-2", subject: "chinese", subjectName: "语文", prompt: "哪个字像高山 ?", options: ["山", "木", "口", "火"], answer: "山" },
+      { id: "chinese-3", subject: "chinese", subjectName: "语文", prompt: "哪个字像小树 ?", options: ["水", "木", "日", "人"], answer: "木" }
+    ];
+
+    const game = {
+      pokemon: [],
+      unlocked: new Set(),
+      releasedIds: new Set(),
+      masterBalls: 0,
+      awardedMilestones: new Set(),
+      pendingMasterBallRewards: 0,
+      suppressMasterBallPopup: false,
+      currentMode: "home",
+      catch: { correct: 0, target: 10, currentQuestion: null, locked: false, correctionQueue: [] },
+      challenge: { sourceId: null, targetId: null, correct: 0, target: 15, currentQuestion: null, locked: false, correctionQueue: [] },
+      rocketBattle: { opponentId: null, partnerId: null, opponentHp: 10, partnerHp: 10, opponentMaxHp: 10, partnerMaxHp: 10, currentQuestion: null, locked: false }
+    };
+
+    const screens = {
+      home: document.getElementById("homeScreen"),
+      catch: document.getElementById("catchScreen"),
+      evolve: document.getElementById("evolveScreen"),
+      challenge: document.getElementById("challengeScreen"),
+      dex: document.getElementById("dexScreen"),
+      rocketBattle: document.getElementById("rocketBattleScreen")
+    };
+
+    const elements = {
+      catchProgressWrap: document.getElementById("catchProgressWrap"),
+      catchArea: document.getElementById("catchArea"),
+      evolveContent: document.getElementById("evolveContent"),
+      challengeTitle: document.getElementById("challengeTitle"),
+      challengeHint: document.getElementById("challengeHint"),
+      challengeProgressWrap: document.getElementById("challengeProgressWrap"),
+      challengeArea: document.getElementById("challengeArea"),
+      dexGrid: document.getElementById("dexGrid"),
+      dexCount: document.getElementById("dexCount"),
+      rocketBattleHint: document.getElementById("rocketBattleHint"),
+      rocketBattleContent: document.getElementById("rocketBattleContent"),
+      modal: document.getElementById("modal"),
+      modalCard: document.getElementById("modalCard"),
+      modalImage: document.getElementById("modalImage"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalText: document.getElementById("modalText"),
+      modalActions: document.getElementById("modalActions"),
+      evolutionFlash: document.getElementById("evolutionFlash"),
+      importInput: document.getElementById("questionImportInput"),
+      saveImportInput: document.getElementById("saveImportInput"),
+      saveBtn: document.getElementById("saveBtn"),
+      exportSaveBtn: document.getElementById("exportSaveBtn"),
+      importSaveBtn: document.getElementById("importSaveBtn"),
+      masterBallBtn: document.getElementById("masterBallBtn"),
+      templateBtn: document.getElementById("templateBtn")
+    };
+
+    function init() {
+      hydratePokemon();
+      loadSavedState();
+      applyManualUnlocks();
+      bindEvents();
+      updateMasterBallButton();
+      renderDex();
+      updateMasterBallButton();
+      checkMasterBallMilestones();
+      showScreen("home");
+    }
+
+    function hydratePokemon() {
+      const allPokemon = mergePokemonData([...pokemonSeed, ...genOneExtraPokemon, ...legendaryPokemon, ...fireTypePokemon]);
+      const seededIds = new Set(allPokemon.map((pokemon) => pokemon.id));
+      game.pokemon = allPokemon.map((pokemon) => enrichPokemonForBattle(pokemon));
+      for (let id = 32; id <= 151; id += 1) {
+        if (!seededIds.has(id)) {
+          game.pokemon.push(enrichPokemonForBattle({ id, name: `宝可梦 ${id}`, stage: 1, nextEvolId: null }));
+        }
+      }
+    }
+
+    function mergePokemonData(list) {
+      const byId = new Map();
+      list.forEach((pokemon) => {
+        if (!byId.has(pokemon.id)) byId.set(pokemon.id, pokemon);
+      });
+      return Array.from(byId.values()).sort((a, b) => a.id - b.id);
+    }
+
+    function enrichPokemonForBattle(pokemon) {
+      const basePower = getEstimatedBasePower(pokemon);
+      return {
+        ...pokemon,
+        basePower,
+        battleHp: powerToBattleHp(basePower),
+        unlocked: false
+      };
+    }
+
+    function getEstimatedBasePower(pokemon) {
+      if (BASE_POWER_OVERRIDES[pokemon.id]) return BASE_POWER_OVERRIDES[pokemon.id];
+      if (isLegendaryPokemon(pokemon.id)) return 600;
+      if (pokemon.stage >= 3) return 525;
+      if (pokemon.stage === 2) return pokemon.nextEvolId ? 430 : 475;
+      if (pokemon.nextEvolId) return 320;
+      return 455;
+    }
+
+    function isLegendaryPokemon(id) {
+      return legendaryPokemon.some((pokemon) => pokemon.id === id);
+    }
+
+    function powerToBattleHp(basePower) {
+      if (basePower >= 680) return 10;
+      if (basePower >= 600) return 9;
+      if (basePower >= 540) return 8;
+      if (basePower >= 500) return 7;
+      if (basePower >= 450) return 6;
+      if (basePower >= 390) return 5;
+      if (basePower >= 320) return 4;
+      return 3;
+    }
+
+    function getBattleHp(pokemon) {
+      return Math.max(3, Math.min(10, Number(pokemon && pokemon.battleHp) || 5));
+    }
+
+    function bindEvents() {
+      document.getElementById("homeBtn").addEventListener("click", () => showScreen("home"));
+      document.getElementById("goCatch").addEventListener("click", startCatch);
+      document.getElementById("goEvolve").addEventListener("click", () => {
+        renderEvolveList();
+        showScreen("evolve");
+      });
+      document.getElementById("goDex").addEventListener("click", () => {
+        renderDex();
+        showScreen("dex");
+      });
+      document.getElementById("goRocketBattle").addEventListener("click", startRocketBattle);
+      document.getElementById("restartCatchBtn").addEventListener("click", startCatch);
+      document.getElementById("restartRocketBattleBtn").addEventListener("click", startRocketBattle);
+      document.getElementById("refreshEvolveBtn").addEventListener("click", renderEvolveList);
+      document.getElementById("cancelChallengeBtn").addEventListener("click", () => {
+        renderEvolveList();
+        showScreen("evolve");
+      });
+      elements.saveBtn.addEventListener("click", () => saveGame(true));
+      elements.exportSaveBtn.addEventListener("click", exportSaveFile);
+      elements.importSaveBtn.addEventListener("click", () => elements.saveImportInput.click());
+      elements.saveImportInput.addEventListener("change", handleSaveFile);
+      elements.masterBallBtn.addEventListener("click", showMasterBallSelection);
+      elements.templateBtn.addEventListener("click", downloadQuestionTemplate);
+      document.getElementById("importBtn").addEventListener("click", () => elements.importInput.click());
+      elements.importInput.addEventListener("change", handleQuestionFile);
+      elements.modal.addEventListener("click", (event) => {
+        if (event.target === elements.modal) closeModal();
+      });
+      document.addEventListener("error", handlePokemonImageError, true);
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach((screen) => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+      game.currentMode = name;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getPokemon(id) {
+      return game.pokemon.find((pokemon) => pokemon.id === id);
+    }
+
+    function getCatchablePokemon() {
+      return game.pokemon.filter((pokemon) =>
+        pokemon.stage === 1 &&
+        pokemon.name.indexOf("待补充") !== 0 &&
+        !pokemon.unlocked &&
+        !game.unlocked.has(pokemon.id)
+      );
+    }
+
+    function getArtUrl(id) {
+      return `${LOCAL_ART_URL}${id}.png`;
+    }
+
+    function getRemoteArtUrl(id) {
+      return `${REMOTE_ART_URL}${id}.png`;
+    }
+
+    function imageAttrs(id, alt) {
+      return `src="${getArtUrl(id)}" data-pokemon-id="${id}" alt="${escapeHtml(alt)}"`;
+    }
+
+    function handlePokemonImageError(event) {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement)) return;
+      const id = image.dataset.pokemonId;
+      const fallbackSrc = image.dataset.fallbackSrc;
+      if (fallbackSrc && image.dataset.remoteFallback !== "true") {
+        image.dataset.remoteFallback = "true";
+        image.src = fallbackSrc;
+        return;
+      }
+      if (!id || image.dataset.remoteFallback === "true") return;
+      image.dataset.remoteFallback = "true";
+      image.src = getRemoteArtUrl(id);
+    }
+
+    function swapImageFallback(image) {
+      if (!(image instanceof HTMLImageElement)) return;
+      const fallbacks = (image.dataset.fallbackSrcs || "")
+        .split("|")
+        .map((src) => src.trim())
+        .filter(Boolean);
+      const nextIndex = Number(image.dataset.fallbackIndex || 0);
+      if (nextIndex < fallbacks.length) {
+        image.dataset.fallbackIndex = String(nextIndex + 1);
+        image.src = fallbacks[nextIndex];
+        return;
+      }
+      image.style.display = "none";
+    }
+
+    function getStorage() {
+      try {
+        return window.localStorage || null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function saveGame(showMessage) {
+      const validPokemonIds = new Set(game.pokemon.map((pokemon) => pokemon.id));
+      try {
+        const storage = getStorage();
+        if (!storage) throw new Error("Local storage is not available.");
+        const previousSaves = readAllSavedPayloads(storage);
+        const previousIds = previousSaves
+          .flatMap((saved) => collectSavedIds(saved))
+          .filter((id) => !game.releasedIds.has(id));
+        const currentIds = game.pokemon
+          .filter((pokemon) => pokemon.unlocked || game.unlocked.has(pokemon.id))
+          .map((pokemon) => pokemon.id)
+          .filter((id) => !game.releasedIds.has(id));
+        const unlockedIds = Array.from(new Set([...previousIds, ...currentIds]))
+          .filter((id) => validPokemonIds.has(id))
+          .sort((a, b) => a - b);
+        const payload = {
+          unlockedIds,
+          caughtIds: unlockedIds,
+          releasedIds: Array.from(game.releasedIds).sort((a, b) => a - b),
+          masterBalls: game.masterBalls,
+          awardedMilestones: Array.from(game.awardedMilestones),
+          questionBank,
+          savedAt: new Date().toISOString()
+        };
+        const currentRaw = storage.getItem(SAVE_KEY);
+        if (currentRaw) storage.setItem(SAVE_BACKUP_KEY, currentRaw);
+        writeSaveHistory(storage, payload);
+        storage.setItem(SAVE_KEY, JSON.stringify(payload));
+        applyUnlockedIds(unlockedIds);
+        if (showMessage) {
+          flashSaveButton("已保存");
+          showModal({
+            title: "保存好了",
+            text: "刷新页面后，图鉴和题库都会保留下来。",
+            imageId: 25,
+            celebrate: false,
+            actions: [{ label: "知道了", onClick: closeModal }]
+          });
+        }
+      } catch (error) {
+        if (showMessage) {
+          showModal({
+            title: "保存失败",
+            text: "浏览器可能关闭了本地存储，请允许浏览器保存网站数据。",
+            imageId: 54,
+            celebrate: false,
+            actions: [{ label: "知道了", onClick: closeModal }]
+          });
+        }
+      }
+    }
+
+    function exportSaveFile() {
+      try {
+        saveGame(false);
+        const storage = getStorage();
+        if (!storage) throw new Error("Local storage is not available.");
+        const saved = parseSavedPayload(storage.getItem(SAVE_KEY));
+        if (!saved) throw new Error("Save is empty.");
+        const exportPayload = {
+          app: "oak-pokemon-education-game",
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          save: saved
+        };
+        const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `pokemon-save-${formatDateForFile(new Date())}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(link.href), 500);
+        showModal({
+          title: "存档已导出",
+          text: "把这个 JSON 存档文件传到 iPad，再在网页里点“导入存档”即可继续玩。",
+          imageId: 25,
+          celebrate: false,
+          actions: [{ label: "知道了", onClick: closeModal }]
+        });
+      } catch (error) {
+        showModal({
+          title: "导出失败",
+          text: "当前浏览器没有读到可导出的本地存档，请先点一次“保存进度”。",
+          imageId: 54,
+          celebrate: false,
+          actions: [{ label: "知道了", onClick: closeModal }]
+        });
+      }
+    }
+
+    function handleSaveFile(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const savePayload = parsed && parsed.save ? parsed.save : parsed;
+          importSavePayload(savePayload);
+        } catch (error) {
+          showModal({
+            title: "导入失败",
+            text: "这个文件不是有效的宝可梦游戏存档 JSON。",
+            imageId: 54,
+            celebrate: false,
+            actions: [{ label: "知道了", onClick: closeModal }]
+          });
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function importSavePayload(payload) {
+      if (!payload || typeof payload !== "object" || collectSavedIds(payload).length === 0) {
+        throw new Error("Invalid save payload.");
+      }
+      const storage = getStorage();
+      if (!storage) throw new Error("Local storage is not available.");
+      const currentRaw = storage.getItem(SAVE_KEY);
+      if (currentRaw) storage.setItem(SAVE_BACKUP_KEY, currentRaw);
+      const normalized = {
+        ...payload,
+        unlockedIds: collectSavedIds(payload),
+        caughtIds: collectSavedIds(payload),
+        releasedIds: collectReleasedIds(payload),
+        masterBalls: Number(payload.masterBalls) || 0,
+        awardedMilestones: Array.isArray(payload.awardedMilestones) ? payload.awardedMilestones : [],
+        questionBank: Array.isArray(payload.questionBank) ? payload.questionBank : questionBank,
+        savedAt: payload.savedAt || new Date().toISOString()
+      };
+      storage.setItem(SAVE_KEY, JSON.stringify(normalized));
+      writeSaveHistory(storage, normalized);
+      applySavePayloadToGame(normalized);
+      renderDex();
+      renderEvolveList();
+      updateMasterBallButton();
+      showModal({
+        title: "存档已导入",
+        text: `已经恢复 ${collectSavedIds(normalized).length} 只宝可梦的进度。`,
+        imageId: collectSavedIds(normalized)[0] || 25,
+        celebrate: true,
+        actions: [{ label: "继续玩", onClick: closeModal }]
+      });
+    }
+
+    function applySavePayloadToGame(payload) {
+      game.pokemon.forEach((pokemon) => pokemon.unlocked = false);
+      game.unlocked.clear();
+      game.releasedIds = new Set(collectReleasedIds(payload));
+      if (Array.isArray(payload.questionBank)) {
+        const cleaned = payload.questionBank.map(normalizeQuestion).filter(isValidQuestion);
+        if (cleaned.length > 0) questionBank = cleaned;
+      }
+      restoreMasterBallState([payload]);
+      applyUnlockedIds(collectSavedIds(payload).filter((id) => !game.releasedIds.has(id)));
+    }
+
+    function formatDateForFile(date) {
+      const pad = (value) => String(value).padStart(2, "0");
+      return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}`;
+    }
+
+    function loadSavedState() {
+      const storage = getStorage();
+      if (!storage) return;
+      try {
+        const savedPayloads = readAllSavedPayloads(storage);
+        restoreReleasedState(savedPayloads);
+        restoreMasterBallState(savedPayloads);
+        const saved = pickBestSavedPayload(savedPayloads);
+        if (!saved) return;
+        if (Array.isArray(saved.questionBank)) {
+          const cleaned = saved.questionBank.map(normalizeQuestion).filter(isValidQuestion);
+          if (cleaned.length > 0) questionBank = cleaned;
+        }
+        applyUnlockedIds(collectSavedIds(saved).filter((id) => !game.releasedIds.has(id)));
+      } catch (error) {
+        console.warn("读取存档失败，已保留原始存档。", error);
+      }
+    }
+
+    function restoreBestSave() {
+      const storage = getStorage();
+      if (!storage) {
+        showModal({
+          title: "无法读取存档",
+          text: "当前浏览器没有开放本地存储，请换回之前游玩的打开方式再试。",
+          imageId: 54,
+          celebrate: false,
+          actions: [{ label: "知道了", onClick: closeModal }]
+        });
+        return;
+      }
+      const saves = readAllSavedPayloads(storage);
+      const best = pickBestSavedPayload(saves);
+      if (!best) {
+        showModal({
+          title: "没有找到存档",
+          text: "当前地址下没有可恢复的主存档、备份或历史记录。",
+          imageId: 54,
+          celebrate: false,
+          actions: [{ label: "知道了", onClick: closeModal }]
+        });
+        return;
+      }
+      restoreReleasedState(saves);
+      const bestIds = collectSavedIds(best).filter((id) => !game.releasedIds.has(id));
+      applyUnlockedIds(bestIds);
+      if (Array.isArray(best.questionBank)) {
+        const cleaned = best.questionBank.map(normalizeQuestion).filter(isValidQuestion);
+        if (cleaned.length > 0) questionBank = cleaned;
+      }
+      restoreMasterBallState(saves);
+      checkMasterBallMilestones();
+      saveGame(false);
+      renderEvolveList();
+      renderDex();
+      showModal({
+        title: "已恢复存档",
+        text: `找到并恢复了 ${bestIds.length} 只已发现宝可梦。`,
+        imageId: bestIds[0] || 25,
+        celebrate: true,
+        actions: [{ label: "继续玩", onClick: closeModal }]
+      });
+    }
+
+    function readAllSavedPayloads(storage) {
+      const payloads = [];
+      [SAVE_KEY, SAVE_BACKUP_KEY].forEach((key) => {
+        const parsed = parseSavedPayload(storage.getItem(key));
+        if (parsed) payloads.push(parsed);
+      });
+      const history = parseSavedPayload(storage.getItem(SAVE_HISTORY_KEY));
+      if (Array.isArray(history)) {
+        history.forEach((item) => {
+          if (item && typeof item === "object") payloads.push(item);
+        });
+      }
+      return payloads;
+    }
+
+    function parseSavedPayload(raw) {
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function collectSavedIds(saved) {
+      return Array.from(new Set(
+        []
+          .concat(Array.isArray(saved.unlockedIds) ? saved.unlockedIds : [])
+          .concat(Array.isArray(saved.caughtIds) ? saved.caughtIds : [])
+          .map(Number)
+          .filter((id) => Number.isInteger(id))
+      ));
+    }
+
+    function collectReleasedIds(saved) {
+      return Array.from(new Set(
+        (Array.isArray(saved.releasedIds) ? saved.releasedIds : [])
+          .map(Number)
+          .filter((id) => Number.isInteger(id))
+      ));
+    }
+
+    function restoreReleasedState(payloads) {
+      const latestPayload = payloads
+        .filter((payload) => payload && typeof payload === "object" && Array.isArray(payload.releasedIds))
+        .slice()
+        .sort((a, b) => Date.parse(b.savedAt || 0) - Date.parse(a.savedAt || 0))[0];
+      const releasedIds = new Set(latestPayload ? collectReleasedIds(latestPayload) : []);
+      game.releasedIds = releasedIds;
+      game.pokemon.forEach((pokemon) => {
+        if (releasedIds.has(pokemon.id)) {
+          pokemon.unlocked = false;
+          game.unlocked.delete(pokemon.id);
+        }
+      });
+    }
+
+    function pickBestSavedPayload(payloads) {
+      if (!payloads.length) return null;
+      return payloads
+        .slice()
+        .sort(compareSavedPayloads)[0];
+    }
+
+    function restoreMasterBallState(payloads) {
+      const best = pickBestSavedPayload(payloads);
+      const milestones = new Set();
+      payloads.forEach((payload) => {
+        if (!payload || typeof payload !== "object") return;
+        if (Array.isArray(payload.awardedMilestones)) {
+          payload.awardedMilestones.forEach((milestone) => milestones.add(Number(milestone)));
+        }
+      });
+      game.masterBalls = best ? Number(best.masterBalls) || 0 : 0;
+      game.awardedMilestones = milestones;
+      updateMasterBallButton();
+    }
+
+    function compareSavedPayloads(a, b) {
+      const countDiff = collectSavedIds(b).length - collectSavedIds(a).length;
+      if (countDiff !== 0) return countDiff;
+      return Date.parse(b.savedAt || 0) - Date.parse(a.savedAt || 0);
+    }
+
+    function writeSaveHistory(storage, payload) {
+      const history = parseSavedPayload(storage.getItem(SAVE_HISTORY_KEY));
+      const nextHistory = (Array.isArray(history) ? history : [])
+        .concat(payload)
+        .sort(compareSavedPayloads)
+        .slice(0, 5);
+      storage.setItem(SAVE_HISTORY_KEY, JSON.stringify(nextHistory));
+    }
+
+    function getUnlockedCount() {
+      return game.pokemon.filter((pokemon) => pokemon.unlocked || game.unlocked.has(pokemon.id)).length;
+    }
+
+    function checkMasterBallMilestones(showPopup = true) {
+      const unlockedCount = getUnlockedCount();
+      let gained = 0;
+      for (let milestone = 50; milestone <= unlockedCount; milestone += 50) {
+        if (!game.awardedMilestones.has(milestone)) {
+          game.awardedMilestones.add(milestone);
+          game.masterBalls += 1;
+          gained += 1;
+        }
+      }
+      if (gained > 0) {
+        updateMasterBallButton();
+        saveGame(false);
+        if (showPopup && !game.suppressMasterBallPopup) {
+          showMasterBallReward(gained);
+        } else {
+          game.pendingMasterBallRewards += gained;
+        }
+      }
+      return gained;
+    }
+
+    function updateMasterBallButton() {
+      if (!elements.masterBallBtn) return;
+      elements.masterBallBtn.textContent = `大师球 x${game.masterBalls}`;
+      elements.masterBallBtn.classList.toggle("has-master-ball", game.masterBalls > 0);
+      elements.masterBallBtn.disabled = game.masterBalls <= 0;
+    }
+
+    function showMasterBallReward(count) {
+      game.pendingMasterBallRewards = Math.max(0, game.pendingMasterBallRewards - count);
+      elements.modalCard.classList.remove("wide");
+      elements.modalCard.classList.add("celebrate");
+      elements.modalImage.src = "assets/ui/master-ball.png";
+      elements.modalImage.removeAttribute("data-pokemon-id");
+      elements.modalImage.dataset.fallbackSrc = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/master-ball.png";
+      elements.modalImage.alt = "大师球";
+      elements.modalTitle.textContent = "获得大师球";
+      elements.modalText.textContent = count > 1 ? `你获得了 ${count} 个大师球，可以任选未发现的宝可梦。` : "每点亮 50 只宝可梦，就能获得 1 个大师球。";
+      elements.modalActions.innerHTML = "";
+      [
+        { label: "使用大师球", onClick: showMasterBallSelection },
+        { label: "稍后再用", onClick: closeModal }
+      ].forEach((action) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "primary-button";
+        button.textContent = action.label;
+        button.addEventListener("click", action.onClick);
+        elements.modalActions.appendChild(button);
+      });
+      elements.modal.classList.add("show");
+    }
+
+    function showPendingMasterBallRewardSoon() {
+      if (game.pendingMasterBallRewards <= 0) return;
+      const count = game.pendingMasterBallRewards;
+      window.setTimeout(() => showMasterBallReward(count), 1200);
+    }
+
+    function showMasterBallSelection() {
+      if (game.masterBalls <= 0) {
+        showModal({
+          title: "还没有大师球",
+          text: "每点亮 50 只宝可梦，就能获得 1 个大师球。",
+          imageId: 25,
+          celebrate: false,
+          actions: [{ label: "知道了", onClick: closeModal }]
+        });
+        return;
+      }
+      const choices = game.pokemon.filter((pokemon) => !pokemon.unlocked && !game.unlocked.has(pokemon.id));
+      if (choices.length === 0) {
+        showModal({
+          title: "图鉴已全部点亮",
+          text: "所有宝可梦都已经加入图鉴了。",
+          imageId: 25,
+          celebrate: true,
+          actions: [{ label: "知道了", onClick: closeModal }]
+        });
+        return;
+      }
+      elements.modalCard.classList.remove("celebrate");
+      elements.modalCard.classList.add("wide");
+      elements.modalImage.src = "assets/ui/master-ball.png";
+      elements.modalImage.removeAttribute("data-pokemon-id");
+      elements.modalImage.dataset.fallbackSrc = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/master-ball.png";
+      elements.modalImage.alt = "大师球";
+      elements.modalTitle.textContent = "选择宝可梦";
+      elements.modalText.textContent = `还剩 ${game.masterBalls} 个大师球，任选一只未发现的宝可梦。`;
+      elements.modalActions.innerHTML = `<div class="master-list"></div>`;
+      const list = elements.modalActions.querySelector(".master-list");
+      choices.slice().sort((a, b) => a.id - b.id).forEach((pokemon) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "master-choice";
+        button.innerHTML = `
+          <img ${imageAttrs(pokemon.id, pokemon.name)}>
+          <span>${pokemon.name}</span>
+        `;
+        button.addEventListener("click", () => useMasterBall(pokemon.id));
+        list.appendChild(button);
+      });
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "primary-button";
+      cancel.textContent = "先不用";
+      cancel.addEventListener("click", closeModal);
+      elements.modalActions.appendChild(cancel);
+      elements.modal.classList.add("show");
+    }
+
+    function useMasterBall(id) {
+      if (game.masterBalls <= 0) return;
+      const pokemon = getPokemon(id);
+      if (!pokemon || pokemon.unlocked || game.unlocked.has(pokemon.id)) return;
+      game.masterBalls -= 1;
+      game.releasedIds.delete(pokemon.id);
+      pokemon.unlocked = true;
+      game.unlocked.add(pokemon.id);
+      updateMasterBallButton();
+      renderDex();
+      saveGame(false);
+      game.suppressMasterBallPopup = true;
+      checkMasterBallMilestones();
+      game.suppressMasterBallPopup = false;
+      game.pendingMasterBallRewards = 0;
+      showModal({
+        title: "大师球收服成功",
+        text: `${pokemon.name} 已经加入图鉴。`,
+        imageId: pokemon.id,
+        celebrate: true,
+        actions: [
+          { label: game.masterBalls > 0 ? "继续使用" : "知道了", onClick: () => { if (game.masterBalls > 0) showMasterBallSelection(); else closeModal(); } },
+          { label: "看图鉴", onClick: () => { closeModal(); renderDex(); showScreen("dex"); } }
+        ]
+      });
+    }
+
+    function applyUnlockedIds(ids) {
+      Array.from(new Set(ids.map(Number))).forEach((id) => {
+        const pokemon = getPokemon(id);
+        if (pokemon && !game.releasedIds.has(pokemon.id)) {
+          pokemon.unlocked = true;
+          game.unlocked.add(pokemon.id);
+        }
+      });
+      renderDex();
+    }
+
+    function applyManualUnlocks() {
+      let changed = false;
+      MANUAL_UNLOCK_IDS.forEach((id) => {
+        const pokemon = getPokemon(id);
+        if (pokemon && !pokemon.unlocked && !game.releasedIds.has(pokemon.id)) {
+          pokemon.unlocked = true;
+          game.unlocked.add(pokemon.id);
+          changed = true;
+        }
+      });
+      if (changed) saveGame(false);
+    }
+
+    function flashSaveButton(text) {
+      const original = elements.saveBtn.textContent;
+      elements.saveBtn.textContent = text;
+      elements.saveBtn.classList.add("save-ok");
+      window.setTimeout(() => {
+        elements.saveBtn.textContent = original;
+        elements.saveBtn.classList.remove("save-ok");
+      }, 1300);
+    }
+
+    function unlockPokemon(id) {
+      const pokemon = getPokemon(id);
+      if (!pokemon) return null;
+      if (pokemon.unlocked || game.unlocked.has(pokemon.id)) return pokemon;
+      game.releasedIds.delete(pokemon.id);
+      pokemon.unlocked = true;
+      game.unlocked.add(pokemon.id);
+      renderDex();
+      checkMasterBallMilestones(false);
+      saveGame(false);
+      return pokemon;
+    }
+
+    function startCatch() {
+      game.catch.correct = 0;
+      game.catch.locked = false;
+      game.catch.correctionQueue = [];
+      game.catch.currentQuestion = pickSessionQuestion(game.catch);
+      renderProgress(elements.catchProgressWrap, "收服进度", game.catch.correct, game.catch.target);
+      renderQuestion(elements.catchArea, game.catch.currentQuestion, (answer, button) => handleCatchAnswer(answer, button));
+      showScreen("catch");
+    }
+
+    function handleCatchAnswer(answer, button) {
+      if (game.catch.locked || !game.catch.currentQuestion) return;
+      game.catch.locked = true;
+      const question = game.catch.currentQuestion;
+      const isCorrect = answer === question.answer;
+      const wasCorrection = hasQueuedCorrection(game.catch, question.id);
+      markAnswer(button, isCorrect);
+      if (isCorrect) {
+        markCorrectionDone(game.catch, question.id);
+        increaseProgress(game.catch);
+        setFeedback(elements.catchArea, wasCorrection ? "订正成功，这道题已经过关了。" : "答对了，进度增加一格。");
+      } else {
+        queueCorrection(game.catch, question);
+        setFeedback(elements.catchArea, "没关系，这道题进入订正本，等一下会再出现。");
+      }
+      renderProgress(elements.catchProgressWrap, "收服进度", game.catch.correct, game.catch.target);
+      window.setTimeout(() => {
+        if (isSessionComplete(game.catch)) {
+          renderPokeball();
+        } else {
+          game.catch.currentQuestion = pickSessionQuestion(game.catch);
+          game.catch.locked = false;
+          renderQuestion(elements.catchArea, game.catch.currentQuestion, (nextAnswer, nextButton) => handleCatchAnswer(nextAnswer, nextButton));
+        }
+      }, 650);
+    }
+
+    function renderPokeball() {
+      game.catch.locked = false;
+      elements.catchArea.innerHTML = `
+        <div class="pokeball-stage">
+          <div class="pokeball" id="bigPokeball" aria-label="精灵球"></div>
+          <button class="throw-button" id="throwBallBtn" type="button">投掷</button>
+          <div class="feedback">博士已经准备好了，点一下精灵球吧。</div>
+        </div>
+      `;
+      document.getElementById("throwBallBtn").addEventListener("click", throwPokeball);
+    }
+
+    function throwPokeball() {
+      const ball = document.getElementById("bigPokeball");
+      const throwButton = document.getElementById("throwBallBtn");
+      if (!ball || !throwButton || game.catch.locked) return;
+      game.catch.locked = true;
+      throwButton.disabled = true;
+      ball.classList.add("throwing");
+      window.setTimeout(() => {
+        const candidates = getCatchablePokemon();
+        if (candidates.length === 0) {
+          showModal({
+            title: "太厉害了",
+            text: "所有可收服的一阶宝可梦都已经发现了。",
+            imageId: 25,
+            celebrate: true,
+            actions: [{ label: "看图鉴", onClick: () => { closeModal(); renderDex(); showScreen("dex"); } }]
+          });
+          return;
+        }
+        const caught = candidates[Math.floor(Math.random() * candidates.length)];
+        unlockPokemon(caught.id);
+        showModal({
+          title: `发现 ${caught.name}`,
+          text: "新的伙伴加入图鉴了。",
+          imageId: caught.id,
+          celebrate: true,
+          actions: [
+            { label: "继续收服", onClick: () => { closeModal(); startCatch(); } },
+            { label: "看图鉴", onClick: () => { closeModal(); renderDex(); showScreen("dex"); } }
+          ]
+        });
+        showPendingMasterBallRewardSoon();
+      }, 1600);
+    }
+
+    function renderEvolveList() {
+      const unlockedPokemon = game.pokemon.filter((pokemon) => pokemon.unlocked);
+      if (unlockedPokemon.length === 0) {
+        elements.evolveContent.innerHTML = `<div class="empty-state">先去收服一只宝可梦吧。</div>`;
+        return;
+      }
+      elements.evolveContent.innerHTML = `<div class="evolve-list"></div>`;
+      const list = elements.evolveContent.querySelector(".evolve-list");
+      unlockedPokemon
+        .slice()
+        .sort((a, b) => a.id - b.id)
+        .forEach((pokemon) => {
+        const next = getPokemon(pokemon.nextEvolId);
+        const hasNext = Boolean(next);
+        const alreadyEvolved = Boolean(next && next.unlocked);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `poke-card ${!hasNext || alreadyEvolved ? "disabled" : ""}`;
+        card.disabled = !hasNext || alreadyEvolved;
+        card.innerHTML = `
+          ${alreadyEvolved ? `<span class="evolved-badge">已进化</span>` : ""}
+          <img ${imageAttrs(pokemon.id, pokemon.name)}>
+          <strong>${pokemon.name}</strong>
+          <span>${getEvolutionCardText(pokemon, next, alreadyEvolved)}</span>
+        `;
+        if (hasNext && !alreadyEvolved) {
+          card.addEventListener("click", () => startEvolutionChallenge(pokemon.id));
+        }
+        list.appendChild(card);
+      });
+    }
+
+    function getEvolutionCardText(pokemon, next, alreadyEvolved) {
+      if (next && alreadyEvolved) return `已进化为 ${next.name}`;
+      if (next) return `进化为 ${next.name}`;
+      if (pokemon.stage >= 3) return "最终进化形态";
+      return "暂无进化形态";
+    }
+
+    function startEvolutionChallenge(sourceId) {
+      const source = getPokemon(sourceId);
+      const target = source ? getPokemon(source.nextEvolId) : null;
+      if (!source || !target) return;
+      game.challenge.sourceId = source.id;
+      game.challenge.targetId = target.id;
+      game.challenge.correct = 0;
+      game.challenge.target = source.stage === 1 ? 15 : 20;
+      game.challenge.locked = false;
+      game.challenge.correctionQueue = [];
+      game.challenge.currentQuestion = pickSessionQuestion(game.challenge);
+      elements.challengeTitle.textContent = `${source.name} 的进化挑战`;
+      elements.challengeHint.textContent = `答对 ${game.challenge.target} 道题，解锁 ${target.name}。`;
+      renderProgress(elements.challengeProgressWrap, "进化进度", game.challenge.correct, game.challenge.target);
+      renderQuestion(elements.challengeArea, game.challenge.currentQuestion, (answer, button) => handleChallengeAnswer(answer, button));
+      showScreen("challenge");
+    }
+
+    function handleChallengeAnswer(answer, button) {
+      if (game.challenge.locked || !game.challenge.currentQuestion) return;
+      game.challenge.locked = true;
+      const question = game.challenge.currentQuestion;
+      const isCorrect = answer === question.answer;
+      const wasCorrection = hasQueuedCorrection(game.challenge, question.id);
+      markAnswer(button, isCorrect);
+      if (isCorrect) {
+        markCorrectionDone(game.challenge, question.id);
+        increaseProgress(game.challenge);
+        setFeedback(elements.challengeArea, wasCorrection ? "订正成功，进化能量稳定了。" : "答对了，进化能量增加。");
+      } else {
+        queueCorrection(game.challenge, question);
+        setFeedback(elements.challengeArea, "没关系，这道题进入订正本，等一下会再出现。");
+      }
+      renderProgress(elements.challengeProgressWrap, "进化进度", game.challenge.correct, game.challenge.target);
+      window.setTimeout(() => {
+        if (isSessionComplete(game.challenge)) {
+          finishEvolution();
+        } else {
+          game.challenge.currentQuestion = pickSessionQuestion(game.challenge);
+          game.challenge.locked = false;
+          renderQuestion(elements.challengeArea, game.challenge.currentQuestion, (nextAnswer, nextButton) => handleChallengeAnswer(nextAnswer, nextButton));
+        }
+      }, 650);
+    }
+
+    function finishEvolution() {
+      const source = getPokemon(game.challenge.sourceId);
+      const target = unlockPokemon(game.challenge.targetId);
+      elements.evolutionFlash.classList.remove("active");
+      void elements.evolutionFlash.offsetWidth;
+      elements.evolutionFlash.classList.add("active");
+      window.setTimeout(() => {
+        showModal({
+          title: `进化成功`,
+          text: source && target ? `${source.name} 进化成 ${target.name} 了。` : "新的形态已经解锁。",
+          imageId: target ? target.id : 25,
+          celebrate: true,
+          actions: [
+            { label: "继续进化", onClick: () => { closeModal(); renderEvolveList(); showScreen("evolve"); } },
+            { label: "看图鉴", onClick: () => { closeModal(); renderDex(); showScreen("dex"); } }
+          ]
+        });
+        showPendingMasterBallRewardSoon();
+      }, 820);
+    }
+
+    function startRocketBattle() {
+      const opponent = pickRocketOpponent();
+      if (!opponent) {
+        elements.rocketBattleHint.textContent = "所有宝可梦都已经点亮了，火箭队今天没有新目标。";
+        elements.rocketBattleContent.innerHTML = `<div class="empty-state">图鉴已经全部点亮啦！</div>`;
+        showScreen("rocketBattle");
+        return;
+      }
+      game.rocketBattle = {
+        opponentId: opponent.id,
+        partnerId: null,
+        opponentHp: getBattleHp(opponent),
+        partnerHp: 10,
+        opponentMaxHp: getBattleHp(opponent),
+        partnerMaxHp: 10,
+        currentQuestion: null,
+        locked: false
+      };
+      renderRocketPartnerSelect();
+      showScreen("rocketBattle");
+    }
+
+    function pickRocketOpponent() {
+      const choices = game.pokemon.filter((pokemon) => !pokemon.unlocked && !game.unlocked.has(pokemon.id));
+      if (choices.length === 0) return null;
+      return choices[Math.floor(Math.random() * choices.length)];
+    }
+
+    function renderRocketPartnerSelect() {
+      const opponent = getPokemon(game.rocketBattle.opponentId);
+      const partners = game.pokemon.filter((pokemon) => pokemon.unlocked || game.unlocked.has(pokemon.id));
+      if (!opponent) return;
+      elements.rocketBattleHint.textContent = `火箭队派出了 ${opponent.name}！请选择一只已点亮的宝可梦出战。`;
+      if (partners.length === 0) {
+        elements.rocketBattleContent.innerHTML = `<div class="empty-state">还没有可以出战的宝可梦，先去收服一只吧。</div>`;
+        return;
+      }
+      elements.rocketBattleContent.innerHTML = `
+        <div class="rocket-scene">
+          <div class="rocket-team">
+            <img src="assets/ui/team-rocket.png" alt="Team Rocket">
+          </div>
+          <div class="versus">VS</div>
+          <div class="fighter">
+            <img ${imageAttrs(opponent.id, opponent.name)}>
+            <strong>${opponent.name}</strong>
+            <span>血量 ${opponent.battleHp} 格</span>
+          </div>
+        </div>
+        <div class="evolve-list" id="rocketPartnerList"></div>
+      `;
+      const list = document.getElementById("rocketPartnerList");
+      partners
+        .slice()
+        .sort((a, b) => getBattleHp(b) - getBattleHp(a) || a.id - b.id)
+        .forEach((pokemon) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "poke-card";
+          card.innerHTML = `
+            <img ${imageAttrs(pokemon.id, pokemon.name)}>
+            <strong>${pokemon.name}</strong>
+            <span>血量 ${pokemon.battleHp} 格</span>
+          `;
+          card.addEventListener("click", () => startRocketFight(pokemon.id));
+          list.appendChild(card);
+        });
+    }
+
+    function startRocketFight(partnerId) {
+      const opponent = getPokemon(game.rocketBattle.opponentId);
+      const partner = getPokemon(partnerId);
+      if (!opponent || !partner || (!partner.unlocked && !game.unlocked.has(partner.id))) return;
+      game.rocketBattle.partnerId = partner.id;
+      game.rocketBattle.opponentMaxHp = getBattleHp(opponent);
+      game.rocketBattle.partnerMaxHp = getBattleHp(partner);
+      game.rocketBattle.opponentHp = game.rocketBattle.opponentMaxHp;
+      game.rocketBattle.partnerHp = game.rocketBattle.partnerMaxHp;
+      game.rocketBattle.locked = false;
+      game.rocketBattle.currentQuestion = pickQuestion();
+      elements.rocketBattleHint.textContent = `${partner.name}（${game.rocketBattle.partnerMaxHp} 格血）对战 ${opponent.name}（${game.rocketBattle.opponentMaxHp} 格血），答对就攻击，答错会受伤。`;
+      renderRocketFight();
+    }
+
+    function renderRocketFight() {
+      const opponent = getPokemon(game.rocketBattle.opponentId);
+      const partner = getPokemon(game.rocketBattle.partnerId);
+      if (!opponent || !partner) return;
+      elements.rocketBattleContent.innerHTML = `
+        <div class="battle-arena">
+          <div class="fighter">
+            <img ${imageAttrs(partner.id, partner.name)}>
+            <strong>${partner.name}</strong>
+            <span>血量 ${game.rocketBattle.partnerHp} / ${game.rocketBattle.partnerMaxHp}</span>
+            <div class="hp-row" aria-label="我方生命">${renderHpDots(game.rocketBattle.partnerHp, game.rocketBattle.partnerMaxHp)}</div>
+          </div>
+          <div class="versus">VS</div>
+          <div class="fighter">
+            <img ${imageAttrs(opponent.id, opponent.name)}>
+            <strong>${opponent.name}</strong>
+            <span>血量 ${game.rocketBattle.opponentHp} / ${game.rocketBattle.opponentMaxHp}</span>
+            <div class="hp-row" aria-label="对方生命">${renderHpDots(game.rocketBattle.opponentHp, game.rocketBattle.opponentMaxHp)}</div>
+          </div>
+        </div>
+        <div class="question-area" id="rocketBattleQuestionArea"></div>
+      `;
+      const questionArea = document.getElementById("rocketBattleQuestionArea");
+      renderQuestion(questionArea, game.rocketBattle.currentQuestion, handleRocketBattleAnswer);
+    }
+
+    function renderHpDots(hp, total = 10) {
+      return Array.from({ length: total }, (_, index) =>
+        `<span class="hp-dot ${index < hp ? "" : "empty"}"></span>`
+      ).join("");
+    }
+
+    function handleRocketBattleAnswer(answer, button) {
+      if (game.rocketBattle.locked || !game.rocketBattle.currentQuestion) return;
+      game.rocketBattle.locked = true;
+      const isCorrect = answer === game.rocketBattle.currentQuestion.answer;
+      const questionArea = document.getElementById("rocketBattleQuestionArea");
+      markAnswer(button, isCorrect);
+      if (isCorrect) {
+        game.rocketBattle.opponentHp = Math.max(0, game.rocketBattle.opponentHp - 1);
+        setFeedback(questionArea, "答对了！对方宝可梦受到 1 点伤害。");
+      } else {
+        game.rocketBattle.partnerHp = Math.max(0, game.rocketBattle.partnerHp - 1);
+        setFeedback(questionArea, "答错了，我方宝可梦受到 1 点伤害。");
+      }
+      window.setTimeout(() => {
+        if (game.rocketBattle.opponentHp <= 0) {
+          finishRocketBattleWin();
+          return;
+        }
+        if (game.rocketBattle.partnerHp <= 0) {
+          finishRocketBattleLose();
+          return;
+        }
+        game.rocketBattle.currentQuestion = pickQuestion();
+        game.rocketBattle.locked = false;
+        renderRocketFight();
+      }, 700);
+    }
+
+    function finishRocketBattleWin() {
+      const caught = unlockPokemon(game.rocketBattle.opponentId);
+      if (!caught) return;
+      showModal({
+        title: "战胜火箭队",
+        text: `${caught.name} 已经加入图鉴。`,
+        imageId: caught.id,
+        celebrate: true,
+        actions: [
+          { label: "继续对战", onClick: () => { closeModal(); startRocketBattle(); } },
+          { label: "看图鉴", onClick: () => { closeModal(); renderDex(); showScreen("dex"); } }
+        ]
+      });
+      showPendingMasterBallRewardSoon();
+    }
+
+    function finishRocketBattleLose() {
+      const partner = releasePokemon(game.rocketBattle.partnerId);
+      const opponent = getPokemon(game.rocketBattle.opponentId);
+      showModal({
+        title: "对战失败",
+        text: partner ? `${partner.name} 暂时从图鉴消失了，之后可以重新收服。` : "我方宝可梦暂时离开了图鉴。",
+        imageId: opponent ? opponent.id : 25,
+        celebrate: false,
+        actions: [
+          { label: "再挑战", onClick: () => { closeModal(); startRocketBattle(); } },
+          { label: "回研究所", onClick: () => { closeModal(); showScreen("home"); } }
+        ]
+      });
+    }
+
+    function releasePokemon(id) {
+      const pokemon = getPokemon(id);
+      if (!pokemon) return null;
+      pokemon.unlocked = false;
+      game.unlocked.delete(pokemon.id);
+      game.releasedIds.add(pokemon.id);
+      renderDex();
+      renderEvolveList();
+      saveGame(false);
+      return pokemon;
+    }
+
+    function pickQuestion(subject, excludeId) {
+      let pool = Array.isArray(questionBank) ? questionBank.filter(isValidQuestion) : [];
+      if (subject) {
+        const excludeIds = Array.isArray(excludeId) ? excludeId : [excludeId];
+        const sameSubject = pool.filter((question) => question.subject === subject && !excludeIds.includes(question.id));
+        if (sameSubject.length > 0) pool = sameSubject;
+      } else if (excludeId) {
+        const excludeIds = Array.isArray(excludeId) ? excludeId : [excludeId];
+        const filtered = pool.filter((question) => !excludeIds.includes(question.id));
+        if (filtered.length > 0) pool = filtered;
+      }
+      if (pool.length === 0) {
+        pool = questionBank.filter(isValidQuestion);
+      }
+      if (pool.length === 0) {
+        return {
+          id: "fallback-1",
+          subject: "math",
+          subjectName: "数学",
+          prompt: "1 + 1 = ?",
+          options: ["1", "2", "3", "4"],
+          answer: "2"
+        };
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function pickSessionQuestion(session) {
+      const dueIndex = session.correctionQueue.findIndex((item) => item.wait <= 0);
+      if (dueIndex >= 0) {
+        const item = session.correctionQueue[dueIndex];
+        return { ...item.question, isCorrection: true };
+      }
+      session.correctionQueue.forEach((item) => {
+        item.wait -= 1;
+      });
+      const pendingIds = session.correctionQueue.map((item) => item.question.id);
+      return pickQuestion(null, pendingIds);
+    }
+
+    function queueCorrection(session, question) {
+      const existing = session.correctionQueue.find((item) => item.question.id === question.id);
+      if (existing) {
+        existing.wait = 1;
+        existing.question = { ...question, isCorrection: true };
+        return;
+      }
+      session.correctionQueue.push({ question: { ...question, isCorrection: true }, wait: 1 });
+    }
+
+    function markCorrectionDone(session, questionId) {
+      session.correctionQueue = session.correctionQueue.filter((item) => item.question.id !== questionId);
+    }
+
+    function hasQueuedCorrection(session, questionId) {
+      return session.correctionQueue.some((item) => item.question.id === questionId);
+    }
+
+    function increaseProgress(session) {
+      if (session.correct < session.target) {
+        session.correct += 1;
+      }
+    }
+
+    function isSessionComplete(session) {
+      return session.correct >= session.target && session.correctionQueue.length === 0;
+    }
+
+    function isValidQuestion(question) {
+      return Boolean(
+        question &&
+        typeof question.id === "string" &&
+        typeof question.subject === "string" &&
+        typeof question.subjectName === "string" &&
+        typeof question.prompt === "string" &&
+        typeof question.answer === "string" &&
+        Array.isArray(question.options) &&
+        question.options.length >= 2 &&
+        question.options.includes(question.answer)
+      );
+    }
+
+    function renderProgress(container, label, value, target) {
+      const percent = target > 0 ? Math.min(100, Math.round((value / target) * 100)) : 0;
+      container.innerHTML = `
+        <div class="progress-label">
+          <span>${label}</span>
+          <span>${value} / ${target}</span>
+        </div>
+        <div class="progress-track" aria-label="${label}">
+          <div class="progress-fill" style="width:${percent}%"></div>
+        </div>
+      `;
+    }
+
+    function renderQuestion(container, question, onAnswer) {
+      const options = shuffleArray(question.options.slice());
+      container.innerHTML = `
+        <div class="question-card">
+          <div class="subject-pill">${question.subjectName}</div>
+          <div class="question-text">${question.prompt}</div>
+          <div class="answers"></div>
+          <div class="feedback">选一个答案吧。</div>
+        </div>
+      `;
+      const answers = container.querySelector(".answers");
+      options.forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer-button";
+        button.textContent = option;
+        button.addEventListener("click", () => onAnswer(option, button));
+        answers.appendChild(button);
+      });
+    }
+
+    function markAnswer(button, isCorrect) {
+      const card = button.closest(".question-card");
+      const buttons = card.querySelectorAll(".answer-button");
+      buttons.forEach((item) => item.disabled = true);
+      button.classList.add(isCorrect ? "correct" : "wrong");
+    }
+
+    function setFeedback(area, text) {
+      const feedback = area.querySelector(".feedback");
+      if (feedback) feedback.textContent = text;
+    }
+
+    function shuffleArray(items) {
+      for (let index = items.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [items[index], items[swapIndex]] = [items[swapIndex], items[index]];
+      }
+      return items;
+    }
+
+    function renderDex() {
+      elements.dexGrid.innerHTML = "";
+      const unlockedCount = game.pokemon.filter((pokemon) => pokemon.unlocked).length;
+      elements.dexCount.textContent = `已发现 ${unlockedCount} / ${game.pokemon.length}`;
+      game.pokemon
+        .slice()
+        .sort((a, b) => a.id - b.id)
+        .forEach((pokemon) => {
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = `dex-cell ${pokemon.unlocked ? "unlocked" : "locked"}`;
+          cell.setAttribute("aria-label", pokemon.unlocked ? pokemon.name : `未发现 ${pokemon.id}`);
+          cell.innerHTML = `
+            <span class="dex-number">No.${String(pokemon.id).padStart(3, "0")}</span>
+            <img ${imageAttrs(pokemon.id, pokemon.unlocked ? pokemon.name : "未解锁剪影")} loading="lazy">
+            <span class="dex-hp" title="对战血量">${renderMiniHp(pokemon.battleHp)}${pokemon.battleHp}</span>
+            <span class="dex-name">${pokemon.unlocked ? pokemon.name : "???"}</span>
+          `;
+          if (pokemon.unlocked) {
+            cell.addEventListener("click", () => {
+              showModal({
+                title: pokemon.name,
+                text: `图鉴编号 No.${String(pokemon.id).padStart(3, "0")}，对战血量 ${pokemon.battleHp} 格`,
+                imageId: pokemon.id,
+                celebrate: false,
+                actions: [{ label: "知道了", onClick: closeModal }]
+              });
+            });
+          }
+          elements.dexGrid.appendChild(cell);
+        });
+    }
+
+    function renderMiniHp(value) {
+      return `<span class="hp-mini"></span>`;
+    }
+
+    function showModal({ title, text, imageId, celebrate, actions }) {
+      elements.modalCard.classList.remove("wide");
+      elements.modalCard.classList.toggle("celebrate", Boolean(celebrate));
+      elements.modalImage.src = getArtUrl(imageId);
+      elements.modalImage.dataset.pokemonId = imageId;
+      elements.modalImage.dataset.remoteFallback = "false";
+      elements.modalImage.removeAttribute("data-fallback-src");
+      elements.modalImage.alt = title;
+      elements.modalTitle.textContent = title;
+      elements.modalText.textContent = text;
+      elements.modalActions.innerHTML = "";
+      actions.forEach((action) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "primary-button";
+        button.textContent = action.label;
+        button.addEventListener("click", action.onClick);
+        elements.modalActions.appendChild(button);
+      });
+      elements.modal.classList.add("show");
+    }
+
+    function closeModal() {
+      elements.modal.classList.remove("show");
+    }
+
+    function handleQuestionFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const imported = await parseQuestionFile(reader.result, file.name);
+          replaceQuestionBank(imported);
+          saveGame(false);
+          showModal({
+            title: "题库已导入",
+            text: `现在共有 ${questionBank.length} 道小题。`,
+            imageId: 1,
+            celebrate: false,
+            actions: [{ label: "开始玩", onClick: closeModal }]
+          });
+        } catch (error) {
+          showModal({
+            title: "导入失败",
+            text: "请检查 JSON 或 CSV 格式是否正确。",
+            imageId: 54,
+            celebrate: false,
+            actions: [{ label: "知道了", onClick: closeModal }]
+          });
+        } finally {
+          event.target.value = "";
+        }
+      };
+      if (isWorkbookFile(file.name)) {
+        reader.readAsArrayBuffer(file);
+      } else {
+        reader.readAsText(file, "utf-8");
+      }
+    }
+
+    function isWorkbookFile(fileName) {
+      const lowerName = fileName.toLowerCase();
+      return lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls");
+    }
+
+    async function parseQuestionFile(source, fileName) {
+      const lowerName = fileName.toLowerCase();
+      if (isWorkbookFile(lowerName)) {
+        return parseQuestionWorkbook(source);
+      }
+      const text = String(source || "");
+      const trimmed = text.trim();
+      if (lowerName.endsWith(".json") || trimmed.startsWith("[")) {
+        return JSON.parse(trimmed);
+      }
+      if (lowerName.endsWith(".xls") || lowerName.endsWith(".html") || trimmed.startsWith("<")) {
+        return parseQuestionHtmlTable(trimmed);
+      }
+      return parseQuestionCsv(trimmed);
+    }
+
+    function parseQuestionWorkbook(buffer) {
+      if (window.XLSX) {
+        const workbook = XLSX.read(new Uint8Array(buffer), { type: "array" });
+        const firstSheetName = workbook.SheetNames[0];
+        if (!firstSheetName) return [];
+        return XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName], { defval: "" });
+      }
+      return parseMiniXlsx(buffer);
+    }
+
+    function replaceQuestionBank(newQuestions) {
+      if (!Array.isArray(newQuestions)) {
+        throw new Error("Question bank must be an array.");
+      }
+      const cleaned = newQuestions.map(normalizeQuestion).filter(isValidQuestion);
+      if (cleaned.length === 0) {
+        throw new Error("No valid questions found.");
+      }
+      questionBank = cleaned;
+    }
+
+    window.replaceQuestionBank = replaceQuestionBank;
+
+    function normalizeQuestion(question, index) {
+      return {
+        id: String(question.id || `imported-${index + 1}`),
+        subject: String(question.subject || "math"),
+        subjectName: String(question.subjectName || question.subject || "综合"),
+        prompt: String(question.prompt || question.question || ""),
+        options: Array.isArray(question.options)
+          ? question.options.map(String)
+          : [question.optionA, question.optionB, question.optionC, question.optionD].filter(Boolean).map(String),
+        answer: String(question.answer || "")
+      };
+    }
+
+    function parseQuestionCsv(text) {
+      const rows = text.trim().split(/\r?\n/).map(parseCsvLine).filter((row) => row.length > 0);
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((header) => header.trim());
+      return rows.slice(1).map((row) => {
+        const item = {};
+        headers.forEach((header, index) => {
+          item[header] = row[index] || "";
+        });
+        item.options = [item.optionA, item.optionB, item.optionC, item.optionD].filter(Boolean);
+        return item;
+      });
+    }
+
+    function parseQuestionHtmlTable(text) {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const rows = Array.from(doc.querySelectorAll("tr"))
+        .map((row) => Array.from(row.children).map((cell) => cell.textContent.trim()))
+        .filter((row) => row.length > 0);
+      if (rows.length < 2) return [];
+      const headers = rows[0];
+      return rows.slice(1).map((row) => {
+        const item = {};
+        headers.forEach((header, index) => {
+          item[header] = row[index] || "";
+        });
+        item.options = [item.optionA, item.optionB, item.optionC, item.optionD].filter(Boolean);
+        return item;
+      });
+    }
+
+    function downloadQuestionTemplate() {
+      const headers = ["id", "subject", "subjectName", "prompt", "optionA", "optionB", "optionC", "optionD", "answer"];
+      const rows = [
+        ["math-1", "math", "数学", "2 + 1 = ?", "2", "3", "4", "5", "3"],
+        ["english-1", "english", "英语", "哪个是字母 A ?", "A", "B", "C", "D", "A"],
+        ["chinese-1", "chinese", "语文", "哪个字像太阳 ?", "月", "日", "山", "水", "日"]
+      ];
+      if (window.XLSX) {
+        const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+        worksheet["!cols"] = [
+          { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 24 },
+          { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }
+        ];
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "题库模板");
+        XLSX.writeFile(workbook, "宝可梦题库模板.xlsx");
+        return;
+      }
+      downloadBlob(createMiniXlsx([headers, ...rows]), "宝可梦题库模板.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    }
+
+    function downloadBlob(content, filename, type) {
+      const blob = content instanceof Blob ? content : new Blob(["\ufeff", content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function parseMiniXlsx(buffer) {
+      const files = await unzipXlsx(buffer);
+      const sharedStrings = parseSharedStrings(files["xl/sharedStrings.xml"]);
+      const sheetPath = getFirstWorksheetPath(files) || "xl/worksheets/sheet1.xml";
+      const sheetXml = files[sheetPath];
+      if (!sheetXml) return [];
+      const rows = parseSheetRows(sheetXml, sharedStrings);
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((header) => String(header || "").trim());
+      return rows.slice(1).map((row) => {
+        const item = {};
+        headers.forEach((header, index) => {
+          item[header] = row[index] || "";
+        });
+        item.options = [item.optionA, item.optionB, item.optionC, item.optionD].filter(Boolean);
+        return item;
+      });
+    }
+
+    async function unzipXlsx(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let eocd = -1;
+      for (let index = bytes.length - 22; index >= Math.max(0, bytes.length - 66000); index -= 1) {
+        if (view.getUint32(index, true) === 0x06054b50) {
+          eocd = index;
+          break;
+        }
+      }
+      if (eocd < 0) throw new Error("Invalid xlsx file.");
+      const recordCount = view.getUint16(eocd + 10, true);
+      let offset = view.getUint32(eocd + 16, true);
+      const decoder = new TextDecoder("utf-8");
+      const files = {};
+      for (let record = 0; record < recordCount; record += 1) {
+        if (view.getUint32(offset, true) !== 0x02014b50) break;
+        const compression = view.getUint16(offset + 10, true);
+        const compressedSize = view.getUint32(offset + 20, true);
+        const nameLength = view.getUint16(offset + 28, true);
+        const extraLength = view.getUint16(offset + 30, true);
+        const commentLength = view.getUint16(offset + 32, true);
+        const localOffset = view.getUint32(offset + 42, true);
+        const name = decoder.decode(bytes.slice(offset + 46, offset + 46 + nameLength));
+        const localNameLength = view.getUint16(localOffset + 26, true);
+        const localExtraLength = view.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+        const fileBytes = bytes.slice(dataStart, dataStart + compressedSize);
+        const contentBytes = compression === 0 ? fileBytes : await inflateRaw(fileBytes);
+        files[name] = decoder.decode(contentBytes);
+        offset += 46 + nameLength + extraLength + commentLength;
+      }
+      return files;
+    }
+
+    async function inflateRaw(bytes) {
+      if (!("DecompressionStream" in window)) {
+        throw new Error("This browser cannot read compressed xlsx files.");
+      }
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    function getFirstWorksheetPath(files) {
+      const workbookXml = files["xl/workbook.xml"];
+      const relsXml = files["xl/_rels/workbook.xml.rels"];
+      if (!workbookXml || !relsXml) return null;
+      const workbookDoc = new DOMParser().parseFromString(workbookXml, "application/xml");
+      const firstSheet = workbookDoc.querySelector("sheet");
+      const relId = firstSheet ? firstSheet.getAttribute("r:id") : null;
+      if (!relId) return null;
+      const relDoc = new DOMParser().parseFromString(relsXml, "application/xml");
+      const rel = Array.from(relDoc.querySelectorAll("Relationship")).find((item) => item.getAttribute("Id") === relId);
+      if (!rel) return null;
+      const target = rel.getAttribute("Target") || "";
+      return target.startsWith("/") ? target.slice(1) : `xl/${target.replace(/^\.?\//, "")}`;
+    }
+
+    function parseSharedStrings(xml) {
+      if (!xml) return [];
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      return Array.from(doc.querySelectorAll("si")).map((item) =>
+        Array.from(item.querySelectorAll("t")).map((text) => text.textContent || "").join("")
+      );
+    }
+
+    function parseSheetRows(xml, sharedStrings) {
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      return Array.from(doc.querySelectorAll("sheetData row")).map((row) => {
+        const values = [];
+        Array.from(row.querySelectorAll("c")).forEach((cell) => {
+          const ref = cell.getAttribute("r") || "";
+          const colIndex = columnNameToIndex(ref.replace(/[0-9]/g, ""));
+          const type = cell.getAttribute("t");
+          const valueNode = cell.querySelector("v");
+          const inlineNode = cell.querySelector("is t");
+          let value = valueNode ? valueNode.textContent || "" : "";
+          if (type === "s") value = sharedStrings[Number(value)] || "";
+          if (type === "inlineStr") value = inlineNode ? inlineNode.textContent || "" : "";
+          values[colIndex] = value;
+        });
+        return values.map((value) => value || "");
+      });
+    }
+
+    function columnNameToIndex(name) {
+      return name.split("").reduce((total, char) => total * 26 + char.charCodeAt(0) - 64, 0) - 1;
+    }
+
+    function createMiniXlsx(rows) {
+      const files = {
+        "[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8"?>
+          <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+            <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+            <Default Extension="xml" ContentType="application/xml"/>
+            <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+            <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+          </Types>`,
+        "_rels/.rels": `<?xml version="1.0" encoding="UTF-8"?>
+          <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+            <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+          </Relationships>`,
+        "xl/workbook.xml": `<?xml version="1.0" encoding="UTF-8"?>
+          <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+            <sheets><sheet name="题库模板" sheetId="1" r:id="rId1"/></sheets>
+          </workbook>`,
+        "xl/_rels/workbook.xml.rels": `<?xml version="1.0" encoding="UTF-8"?>
+          <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+            <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+          </Relationships>`,
+        "xl/worksheets/sheet1.xml": buildWorksheetXml(rows)
+      };
+      return new Blob([zipStore(files)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    }
+
+    function buildWorksheetXml(rows) {
+      return `<?xml version="1.0" encoding="UTF-8"?>
+        <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+          <sheetData>
+            ${rows.map((row, rowIndex) => `<row r="${rowIndex + 1}">
+              ${row.map((cell, colIndex) => `<c r="${indexToColumnName(colIndex)}${rowIndex + 1}" t="inlineStr"><is><t>${escapeHtml(cell)}</t></is></c>`).join("")}
+            </row>`).join("")}
+          </sheetData>
+        </worksheet>`;
+    }
+
+    function indexToColumnName(index) {
+      let name = "";
+      let value = index + 1;
+      while (value > 0) {
+        const mod = (value - 1) % 26;
+        name = String.fromCharCode(65 + mod) + name;
+        value = Math.floor((value - mod) / 26);
+      }
+      return name;
+    }
+
+    function zipStore(files) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+      Object.entries(files).forEach(([name, content]) => {
+        const nameBytes = encoder.encode(name);
+        const contentBytes = encoder.encode(content);
+        const crc = crc32(contentBytes);
+        const localHeader = makeZipHeader(0x04034b50, nameBytes, contentBytes.length, crc, offset);
+        localParts.push(localHeader, nameBytes, contentBytes);
+        centralParts.push(makeZipHeader(0x02014b50, nameBytes, contentBytes.length, crc, offset), nameBytes);
+        offset += localHeader.length + nameBytes.length + contentBytes.length;
+      });
+      const centralOffset = offset;
+      const centralSize = centralParts.reduce((total, part) => total + part.length, 0);
+      const end = new Uint8Array(22);
+      const view = new DataView(end.buffer);
+      view.setUint32(0, 0x06054b50, true);
+      view.setUint16(8, Object.keys(files).length, true);
+      view.setUint16(10, Object.keys(files).length, true);
+      view.setUint32(12, centralSize, true);
+      view.setUint32(16, centralOffset, true);
+      return concatBytes([...localParts, ...centralParts, end]);
+    }
+
+    function makeZipHeader(signature, nameBytes, size, crc, localOffset) {
+      const isCentral = signature === 0x02014b50;
+      const bytes = new Uint8Array(isCentral ? 46 : 30);
+      const view = new DataView(bytes.buffer);
+      view.setUint32(0, signature, true);
+      if (isCentral) {
+        view.setUint16(4, 20, true);
+        view.setUint16(6, 20, true);
+        view.setUint16(28, nameBytes.length, true);
+        view.setUint32(42, localOffset, true);
+      } else {
+        view.setUint16(4, 20, true);
+        view.setUint16(26, nameBytes.length, true);
+      }
+      const base = isCentral ? 16 : 14;
+      view.setUint32(base, crc, true);
+      view.setUint32(base + 4, size, true);
+      view.setUint32(base + 8, size, true);
+      return bytes;
+    }
+
+    function concatBytes(parts) {
+      const total = parts.reduce((sum, part) => sum + part.length, 0);
+      const output = new Uint8Array(total);
+      let offset = 0;
+      parts.forEach((part) => {
+        output.set(part, offset);
+        offset += part.length;
+      });
+      return output;
+    }
+
+    function crc32(bytes) {
+      let crc = -1;
+      for (let index = 0; index < bytes.length; index += 1) {
+        crc = (crc >>> 8) ^ crcTable[(crc ^ bytes[index]) & 0xff];
+      }
+      return (crc ^ -1) >>> 0;
+    }
+
+    const crcTable = Array.from({ length: 256 }, (_, index) => {
+      let value = index;
+      for (let bit = 0; bit < 8; bit += 1) {
+        value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+      }
+      return value >>> 0;
+    });
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function parseCsvLine(line) {
+      const values = [];
+      let current = "";
+      let quoted = false;
+      for (let index = 0; index < line.length; index += 1) {
+        const char = line[index];
+        const next = line[index + 1];
+        if (char === "\"" && quoted && next === "\"") {
+          current += "\"";
+          index += 1;
+        } else if (char === "\"") {
+          quoted = !quoted;
+        } else if (char === "," && !quoted) {
+          values.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+      values.push(current.trim());
+      return values;
+    }
+
+    window.pokemonQuestionTools = {
+      replaceQuestionBank,
+      parseMiniXlsx,
+      createMiniXlsx
+    };
+
+    init();
+  </script>
+</body>
+</html>

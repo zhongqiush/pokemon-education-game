@@ -1544,6 +1544,7 @@
     };
 
     function init() {
+      configureHostedImageSources();
       hydratePokemon();
       loadSavedState();
       applyManualUnlocks();
@@ -1553,6 +1554,17 @@
       updateMasterBallButton();
       checkMasterBallMilestones();
       showScreen("home");
+    }
+
+    function configureHostedImageSources() {
+      if (!shouldUseRemoteArtworkFirst()) return;
+      const professorPhoto = document.querySelector(".professor-photo");
+      if (professorPhoto) {
+        professorPhoto.src = professorPhoto.dataset.fallbackSrc || professorPhoto.src;
+      }
+      document.querySelectorAll(".entry-icon img").forEach((image) => {
+        if (image.dataset.fallbackSrc) image.src = image.dataset.fallbackSrc;
+      });
     }
 
     function hydratePokemon() {
@@ -1666,11 +1678,16 @@
     }
 
     function getArtUrl(id) {
+      if (shouldUseRemoteArtworkFirst()) return getRemoteArtUrl(id);
       return `${LOCAL_ART_URL}${id}.png`;
     }
 
     function getRemoteArtUrl(id) {
       return `${REMOTE_ART_URL}${id}.png`;
+    }
+
+    function shouldUseRemoteArtworkFirst() {
+      return location.hostname.endsWith("github.io");
     }
 
     function imageAttrs(id, alt) {
@@ -2074,7 +2091,7 @@
       game.pendingMasterBallRewards = Math.max(0, game.pendingMasterBallRewards - count);
       elements.modalCard.classList.remove("wide");
       elements.modalCard.classList.add("celebrate");
-      elements.modalImage.src = "assets/ui/master-ball.png";
+      elements.modalImage.src = shouldUseRemoteArtworkFirst() ? "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/master-ball.png" : "assets/ui/master-ball.png";
       elements.modalImage.removeAttribute("data-pokemon-id");
       elements.modalImage.dataset.fallbackSrc = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/master-ball.png";
       elements.modalImage.alt = "大师球";
@@ -2125,7 +2142,7 @@
       }
       elements.modalCard.classList.remove("celebrate");
       elements.modalCard.classList.add("wide");
-      elements.modalImage.src = "assets/ui/master-ball.png";
+      elements.modalImage.src = shouldUseRemoteArtworkFirst() ? "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/master-ball.png" : "assets/ui/master-ball.png";
       elements.modalImage.removeAttribute("data-pokemon-id");
       elements.modalImage.dataset.fallbackSrc = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/master-ball.png";
       elements.modalImage.alt = "大师球";
